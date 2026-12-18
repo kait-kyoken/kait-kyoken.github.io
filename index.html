@@ -1,0 +1,3868 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>共同研究費実績管理システム — KAIT 研究推進機構</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 2. Extended semantic & interaction tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #8a5a00;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --info-bg: #edf5ff;
+      --focus: #0f62fe;
+      --primary-hover: #0043ce;
+      --row-hover: #e8e8e8;
+      --sticky-bg: #fafafa;
+      --backdrop-scrim: rgb(22 22 22 / 0.45);
+
+      /* 3. Type scale (Focused Tool / Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --cell-size: 0.8125rem;
+
+      /* 4. Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0;
+      color: var(--on-surface-variant);
+    }
+    .label-ascii {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Carbon Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.875rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-row-height {
+      min-height: 40px;
+      height: 40px;
+      padding-top: var(--space-xs);
+      padding-bottom: var(--space-xs);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--info-bg);
+    }
+    .btn-tertiary {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: transparent;
+    }
+    .btn-tertiary:hover:not(:disabled) {
+      background: var(--outline-variant);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--on-surface);
+    }
+    .btn-danger-outline {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background: var(--error-bg);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-compact {
+      min-height: 32px;
+      height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.75rem;
+    }
+
+    /* Carbon Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      display: block;
+    }
+    .input-control, .select-control {
+      width: 100%;
+      height: 40px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-size: 0.875rem;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer .input-control, .layer .select-control {
+      background: var(--background);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-control:focus, .select-control:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    .input-control.is-error {
+      border-bottom-color: var(--error);
+      box-shadow: inset 0 -1px 0 var(--error);
+    }
+    .field-error-msg {
+      font-size: 0.75rem;
+      color: var(--error);
+      margin: 0;
+    }
+
+    /* Tags (24px pills) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .tag-blue {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-green {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .tag-amber {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .tag-red {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .tag-gray {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Notification strips */
+    .notice-strip {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      font-size: 0.875rem;
+    }
+    .notice-strip.is-success { border-left-color: var(--positive); }
+    .notice-strip.is-warning { border-left-color: var(--warning); }
+    .notice-strip.is-error { border-left-color: var(--error); }
+    .notice-body {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+    .notice-icon { flex-shrink: 0; margin-top: 2px; }
+    .notice-icon.is-info { color: var(--primary); }
+    .notice-icon.is-success { color: var(--positive); }
+    .notice-icon.is-warning { color: var(--warning); }
+    .notice-icon.is-error { color: var(--error); }
+
+    /* Login & Initial Setup Screen */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .auth-brief {
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .auth-spec-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: var(--rule);
+    }
+    .auth-spec-list li {
+      border-bottom: var(--rule);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .auth-panel {
+      background: var(--surface-container);
+      border-top: var(--indicator);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .auth-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding-top: var(--space-xs);
+    }
+
+    /* Workspace Header */
+    .ws-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .ws-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .ws-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .ws-user-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Control Deck: File Management + Concurrency Control */
+    .control-deck {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-md);
+    }
+    .deck-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .deck-card.is-locked-other {
+      border-left: 3px solid var(--warning);
+    }
+    .deck-card.is-locked-me {
+      border-left: 3px solid var(--positive);
+    }
+    .deck-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .onedrive-path-box {
+      background: var(--background);
+      border-left: 2px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      word-break: break-all;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+    }
+
+    /* Primary Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Carbon Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: 0;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(200px, 2fr) minmax(140px, 1fr) minmax(180px, 1.2fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 40px;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-inline input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Excel-style Data Grid */
+    .grid-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      background: var(--background);
+    }
+    .excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--cell-size);
+      table-layout: auto;
+    }
+    .excel-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
+    .excel-table thead th.num-col {
+      text-align: right;
+    }
+    .excel-table tbody tr {
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .excel-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    .excel-table tbody tr:hover {
+      background: var(--row-hover);
+    }
+    .excel-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    .excel-table tbody tr.is-example-row td:first-child {
+      border-left: 2px solid var(--secondary);
+    }
+    .excel-table td {
+      padding: 4px 6px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .excel-table tfoot td {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-weight: 600;
+      padding: var(--space-sm) 6px;
+      border-top: 2px solid var(--outline);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .excel-table tfoot td.num-col {
+      text-align: right;
+    }
+
+    /* Sticky lead columns inside grid */
+    .sticky-col-1 {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: inherit;
+    }
+    .excel-table thead th.sticky-col-1 {
+      z-index: 3;
+      background: var(--surface-container-high);
+    }
+    .excel-table tfoot td.sticky-col-1 {
+      z-index: 3;
+      background: var(--surface-container-high);
+    }
+
+    /* Inline cell inputs */
+    .cell-input, .cell-select {
+      width: 100%;
+      min-width: 72px;
+      height: 30px;
+      padding: 2px 6px;
+      border: 1px solid transparent;
+      border-bottom: 1px solid var(--outline-variant);
+      background: transparent;
+      color: var(--on-surface);
+      font-size: var(--cell-size);
+      border-radius: 0;
+    }
+    .cell-input.is-num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      min-width: 92px;
+    }
+    .cell-input.is-wide { min-width: 220px; }
+    .cell-input.is-med { min-width: 130px; }
+    .cell-input.is-short { min-width: 60px; }
+    .cell-input:hover:not(:disabled):not([readonly]),
+    .cell-select:hover:not(:disabled) {
+      background: var(--background);
+      border-bottom-color: var(--outline);
+    }
+    .cell-input:focus, .cell-select:focus {
+      background: var(--background);
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+    .cell-input[readonly], .cell-select:disabled {
+      color: var(--on-surface-variant);
+      cursor: default;
+    }
+
+    .cell-calc {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-weight: 500;
+      padding-right: var(--space-sm);
+    }
+    .cell-calc.is-negative {
+      color: var(--error);
+      font-weight: 600;
+    }
+    .cell-calc.is-positive {
+      color: var(--positive);
+    }
+
+    /* Detail Editor Panel */
+    .detail-editor {
+      background: var(--surface-container);
+      border-top: var(--indicator);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .detail-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .span-2-desktop {
+      grid-column: span 2;
+    }
+    .detail-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .detail-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .grid-2-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Summary & Ministry Tables */
+    .summary-layout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .summary-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--background);
+      font-size: 0.8125rem;
+    }
+    .summary-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline);
+    }
+    .summary-table th.num, .summary-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-table td {
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .summary-table tr.is-total td {
+      background: var(--surface-container);
+      font-weight: 600;
+      border-top: 1px solid var(--outline);
+    }
+    .summary-table tr.is-indent td:first-child {
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+    }
+
+    /* Monthly Chart & Alerts */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+    }
+    .chart-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.75rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+    }
+    .swatch-blue { background: var(--data-1); }
+    .swatch-purple { background: var(--data-2); }
+    .swatch-teal { background: var(--data-3); }
+    .chart-svg-wrap {
+      background: var(--background);
+      padding: var(--space-md);
+      min-height: 280px;
+      border: var(--rule);
+    }
+    .chart-svg {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+
+    .alert-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .alert-item {
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 3px solid var(--error);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 0.8125rem;
+    }
+    .alert-item.is-warn {
+      border-left-color: var(--warning);
+    }
+
+    /* Audit Log List */
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    .log-table th {
+      background: var(--surface-container-high);
+      text-align: left;
+      padding: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      border-bottom: 1px solid var(--outline);
+    }
+    .log-table td {
+      padding: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    /* Modal Dialog (OneDrive Save Confirmation & Account Settings) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop-scrim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      z-index: 100;
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 600px;
+      background: var(--background);
+      border-top: var(--indicator);
+      box-shadow: var(--shadow-2);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+    }
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-sm);
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+    }
+
+    .source-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      margin-top: var(--space-md);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .control-deck,
+      .summary-layout,
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .detail-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .detail-grid-6 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .auth-shell {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .auth-panel {
+        padding: var(--space-md);
+      }
+      .kpi-grid,
+      .filter-bar,
+      .detail-grid-4,
+      .detail-summary-strip,
+      .grid-2-cols {
+        grid-template-columns: 1fr;
+      }
+      .span-2-desktop {
+        grid-column: span 1;
+      }
+      .detail-grid-6 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .btn-compact {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VIEW 1: LOGIN & INITIAL ACCOUNT SETUP -->
+  <main id="view-login" class="auth-shell">
+    <section class="auth-brief">
+      <div>
+        <div class="label-ascii">KAIT RESEARCH FUND MANAGEMENT SYSTEM</div>
+        <h1 class="headline" style="font-size: var(--display-size); margin-top: var(--space-xs);">
+          共同研究費実績・<strong>入力まとめ管理</strong>
+        </h1>
+        <p class="helper-text" style="margin-top: var(--space-sm); font-size: 0.9375rem;">
+          複数の研究支援担当者が年度単位（KAIT_Kyoken_YYYY）で共同研究・受託研究・助成金の入金と執行状況を共同編集し、文科省・内閣府向け集計およびCSVを出力するための業務Webアプリです。
+        </p>
+      </div>
+
+      <div class="notice-strip">
+        <div class="notice-body">
+          <i data-lucide="info" class="notice-icon is-info" aria-hidden="true"></i>
+          <div>
+            <strong>初期認証情報のご案内</strong>
+            <p class="helper-text" style="margin-top: 2px;">
+              初回アクセス時の初期ID・パスワードはともに <strong class="label-mono">KAIT</strong> です。初回ログイン後に任意の担当者ID・パスワードへ変更してご利用ください。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <ul class="auth-spec-list">
+        <li>
+          <span class="label-mono">01 / 保存先とファイル命名規則</span>
+          <span>SharePoint / OneDrive 共有フォルダへ <strong class="label-mono">KAIT_Kyoken_（西暦4桁）</strong> 形式で保存・呼出</span>
+        </li>
+        <li>
+          <span class="label-mono">02 / 同時アクセス排他制御</span>
+          <span>複数担当者の同時接続時に編集ロックと優先順位キューで上書き競合を防止</span>
+        </li>
+        <li>
+          <span class="label-mono">03 / まとめ・CSVエクスポート</span>
+          <span>月別入金・使用額・残高の自動計算、文科省・内閣府向け集計、適時CSV出力に対応</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Login Card -->
+    <section id="panel-login-form" class="auth-panel" aria-labelledby="login-heading">
+      <div>
+        <div class="label-ascii">AUTHENTICATION</div>
+        <h2 id="login-heading" class="section-heading" style="margin-top: var(--space-xs);">担当者ログイン</h2>
+      </div>
+
+      <div id="login-feedback" class="notice-strip is-error hidden" role="alert">
+        <div class="notice-body">
+          <i data-lucide="alert-circle" class="notice-icon is-error" aria-hidden="true"></i>
+          <span id="login-feedback-text"></span>
+        </div>
+      </div>
+
+      <form class="auth-form" onsubmit="handleLoginSubmit(event)">
+        <div class="field-group">
+          <label for="login-id" class="field-label">担当者ID（初期値：KAIT）</label>
+          <input type="text" id="login-id" class="input-control" autocomplete="username" required>
+        </div>
+
+        <div class="field-group">
+          <label for="login-password" class="field-label">パスワード（初期値：KAIT）</label>
+          <input type="password" id="login-password" class="input-control" autocomplete="current-password" required>
+        </div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">
+            <span>ログイン</span>
+            <i data-lucide="arrow-right" width="16" height="16" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="fillInitialCredentials()">
+            <span>初期値（KAIT）を入力</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="registered-accounts-box" style="border-top: var(--rule); padding-top: var(--space-md);">
+        <div class="label-mono" style="margin-bottom: var(--space-xs);">登録済みアカウント一覧（クリックでID入力）</div>
+        <div id="registered-accounts-list" style="display: flex; flex-wrap: wrap; gap: var(--space-xs);"></div>
+        <div style="margin-top: var(--space-md); display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <span class="helper-text">パスワード忘れ・初期テストやり直し用：</span>
+          <button type="button" id="btn-reset-auth" class="btn btn-ghost btn-compact" onclick="resetAuthAccounts(this)">
+            初期ID（KAIT）状態に戻す
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Initial Password Change Card (shown on first login with KAIT) -->
+    <section id="panel-initial-setup" class="auth-panel hidden" aria-labelledby="setup-heading">
+      <div>
+        <div class="label-ascii">INITIAL SECURITY SETUP</div>
+        <h2 id="setup-heading" class="section-heading" style="margin-top: var(--space-xs);">初回ログイン：任意のID・パスワード設定</h2>
+        <p class="helper-text" style="margin-top: var(--space-xs);">
+          初期ID「KAIT」での認証が完了しました。次回以降はこの設定アカウントでログインしてください。
+        </p>
+      </div>
+
+      <div id="setup-feedback" class="notice-strip is-error hidden" role="alert">
+        <div class="notice-body">
+          <i data-lucide="alert-circle" class="notice-icon is-error" aria-hidden="true"></i>
+          <span id="setup-feedback-text"></span>
+        </div>
+      </div>
+
+      <form class="auth-form" onsubmit="handleInitialSetupSubmit(event)">
+        <div class="field-group">
+          <label for="setup-id" class="field-label">新しい担当者ID（半角英数字・記号など）</label>
+          <input type="text" id="setup-id" class="input-control" required>
+        </div>
+
+        <div class="field-group">
+          <label for="setup-name" class="field-label">担当者表示名（同時アクセス時の識別名）</label>
+          <input type="text" id="setup-name" class="input-control" required>
+        </div>
+
+        <div class="field-group">
+          <label for="setup-role" class="field-label">担当区分（同時アクセス時の優先順位）</label>
+          <select id="setup-role" class="select-control">
+            <option value="admin">研究支援部門 管理者（優先順位：高）</option>
+            <option value="staff">研究推進担当者（先着優先）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="setup-password" class="field-label">新しいパスワード（4文字以上・KAIT以外）</label>
+          <input type="password" id="setup-password" class="input-control" required>
+        </div>
+
+        <div class="field-group">
+          <label for="setup-password-confirm" class="field-label">新しいパスワード（確認入力）</label>
+          <input type="password" id="setup-password-confirm" class="input-control" required>
+        </div>
+
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary">
+            <span>アカウントを設定して開始</span>
+            <i data-lucide="check" width="16" height="16" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="cancelInitialSetup()">
+            <span>戻る</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- VIEW 2: MAIN WORKSPACE -->
+  <div id="view-workspace" class="page-grid hidden">
+    <!-- Top Header (static) -->
+    <header class="ws-header">
+      <div class="ws-title-block">
+        <div class="ws-meta-row">
+          <span class="label-ascii">KAIT RESEARCH FUND LEDGER</span>
+          <span id="hdr-file-tag" class="tag tag-blue">KAIT_Kyoken_2026</span>
+          <span id="hdr-rev-tag" class="tag tag-gray">Rev.1</span>
+          <span id="hdr-sync-tag" class="tag tag-green">OneDrive 同期済み</span>
+        </div>
+        <h1 class="headline" style="font-size: var(--display-size);">
+          <span id="hdr-year-label">2026年度</span> <strong>研究費入力・まとめ総括表</strong>
+        </h1>
+      </div>
+
+      <div class="ws-user-bar">
+        <div class="layer" style="padding: var(--space-xs) var(--space-md); display: flex; align-items: center; gap: var(--space-sm);">
+          <i data-lucide="user" width="16" height="16" aria-hidden="true"></i>
+          <div>
+            <div class="label-mono" style="font-size: 0.6875rem;">ログイン中の担当者</div>
+            <div id="hdr-user-name" style="font-size: 0.875rem; font-weight: 600;">—</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-row-height" onclick="openAccountModal()">
+          <i data-lucide="user-plus" width="16" height="16" aria-hidden="true"></i>
+          <span>担当者切替・追加</span>
+        </button>
+        <button type="button" class="btn btn-tertiary btn-row-height" onclick="handleLogout()">
+          <i data-lucide="log-out" width="16" height="16" aria-hidden="true"></i>
+          <span>ログアウト</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Global Inline Notification Banner -->
+    <div id="ws-toast" class="notice-strip hidden" role="status" aria-live="polite">
+      <div class="notice-body">
+        <i data-lucide="check-circle-2" class="notice-icon is-success" aria-hidden="true"></i>
+        <span id="ws-toast-text"></span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-compact" onclick="hideToast()">閉じる</button>
+    </div>
+
+    <!-- Control Deck: File Browser/Year Switcher + Multi-User Concurrency Control -->
+    <section class="control-deck" aria-label="年度ファイル管理と同時アクセス制御">
+      <!-- File & Fiscal Year Management -->
+      <div class="deck-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <h2 class="subhead">OneDrive ファイル呼出・年度単位管理</h2>
+          <span id="file-last-saved" class="label-mono">最終保存: —</span>
+        </div>
+
+        <div class="deck-row">
+          <div class="field-group" style="flex: 1; min-width: 210px;">
+            <label for="select-active-file" class="field-label">保存済みファイルを呼び出す（追記・修正）</label>
+            <select id="select-active-file" class="select-control" onchange="switchActiveFile(this.value)"></select>
+          </div>
+
+          <div class="field-group" style="width: 120px;">
+            <label for="input-new-year" class="field-label">新年度（西暦4桁）</label>
+            <input type="number" id="input-new-year" class="input-control" min="2024" max="2040" value="2027">
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-row-height" onclick="createNewFiscalYearFile()">
+            <i data-lucide="folder-plus" width="16" height="16" aria-hidden="true"></i>
+            <span>年度ファイル作成</span>
+          </button>
+        </div>
+
+        <div class="deck-row" style="justify-content: space-between; align-items: center;">
+          <label class="checkbox-inline" style="min-height: 28px;">
+            <input type="checkbox" id="chk-carry-balance" checked>
+            <span>新規年度作成時、現在の残高を次年度「前年度末残高」へ自動繰越する</span>
+          </label>
+        </div>
+
+        <div class="onedrive-path-box">
+          <div><strong>保存先ホスト:</strong> kaitcco-my.sharepoint.com (SharePoint / OneDrive)</div>
+          <div><strong>フォルダパス:</strong> /personal/pst_cco_kanagawa-it_ac_jp/Documents/研究推進機構/機構情報共有/研究支援部門/JST新技術説明会</div>
+          <div><strong>出力ファイル名:</strong> <span id="onedrive-filename-display">KAIT_Kyoken_2026</span></div>
+        </div>
+      </div>
+
+      <!-- Concurrency & Priority Lock Control -->
+      <div id="concurrency-card" class="deck-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+          <h2 class="subhead">同時アクセス・排他制御</h2>
+          <span id="lock-status-tag" class="tag tag-gray">ロック未取得</span>
+        </div>
+
+        <div id="lock-status-desc" class="helper-text">
+          編集を開始するには「編集ロックを取得」を押してください。複数担当者による同時編集の上書きを防止します。
+        </div>
+
+        <div id="lock-active-users" style="display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center;"></div>
+
+        <div class="deck-row">
+          <button type="button" id="btn-acquire-lock" class="btn btn-primary btn-row-height" onclick="acquireEditLock()">
+            <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+            <span>編集ロックを取得</span>
+          </button>
+          <button type="button" id="btn-release-lock" class="btn btn-tertiary btn-row-height hidden" onclick="releaseEditLock()">
+            <i data-lucide="unlock" width="16" height="16" aria-hidden="true"></i>
+            <span>ロック解放（閲覧へ）</span>
+          </button>
+          <button type="button" id="btn-queue-lock" class="btn btn-secondary btn-row-height hidden" onclick="toggleLockQueue()">
+            <i data-lucide="clock" width="16" height="16" aria-hidden="true"></i>
+            <span id="btn-queue-lock-label">順番待ちに登録</span>
+          </button>
+          <button type="button" id="btn-priority-override" class="btn btn-danger-outline btn-row-height hidden" onclick="forcePriorityTakeover()">
+            <i data-lucide="shield-alert" width="16" height="16" aria-hidden="true"></i>
+            <span>管理者優先取得</span>
+          </button>
+        </div>
+
+        <div style="border-top: var(--rule); padding-top: var(--space-sm); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-xs);">
+          <span class="helper-text">他担当者の同時アクセス検証：</span>
+          <button type="button" id="btn-sim-concurrency" class="btn btn-ghost btn-compact" onclick="toggleSimulatedOtherLock()">
+            他担当者の同時編集をシミュレート
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" aria-label="年度研究費サマリー">
+      <article class="kpi-tile key-tile">
+        <span class="label-mono">当年度 受入合計（件数）</span>
+        <div id="kpi-income-total" class="key-value">¥0</div>
+        <span id="kpi-count-sub" class="kpi-sub">0件（新規 0 / 継続 0）</span>
+      </article>
+
+      <article class="kpi-tile">
+        <span class="label-mono">直接経費 / 間接経費</span>
+        <div id="kpi-direct-total" class="key-value">¥0</div>
+        <span id="kpi-indirect-sub" class="kpi-sub">間接経費 ¥0</span>
+      </article>
+
+      <article class="kpi-tile">
+        <span class="label-mono">使用額累計 / 直接経費執行率</span>
+        <div id="kpi-expense-total" class="key-value">¥0</div>
+        <span id="kpi-exec-rate" class="kpi-sub">執行率 0.0%</span>
+      </article>
+
+      <article class="kpi-tile">
+        <span class="label-mono">現在残高合計 / 注意件数</span>
+        <div id="kpi-balance-total" class="key-value">¥0</div>
+        <span id="kpi-alert-sub" class="kpi-sub">超過 0件 / 促進連絡 0件</span>
+      </article>
+    </section>
+
+    <!-- Action Bar -->
+    <section class="action-bar" aria-label="保存およびCSV出力操作">
+      <div class="action-group">
+        <button type="button" id="btn-open-onedrive-save" class="btn btn-primary" onclick="openOneDriveSaveModal()">
+          <i data-lucide="cloud-upload" width="16" height="16" aria-hidden="true"></i>
+          <span>OneDriveへ保存</span>
+        </button>
+        <button type="button" id="btn-add-row" class="btn btn-secondary" onclick="addNewResearchRow()">
+          <i data-lucide="plus" width="16" height="16" aria-hidden="true"></i>
+          <span>新規案件を追加</span>
+        </button>
+      </div>
+
+      <div class="action-group">
+        <button type="button" class="btn btn-tertiary" onclick="exportMainCsv()">
+          <i data-lucide="file-spreadsheet" width="16" height="16" aria-hidden="true"></i>
+          <span>CSV出力（入力・まとめ表）</span>
+        </button>
+        <button type="button" class="btn btn-tertiary" onclick="exportMinistryCsv()">
+          <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+          <span>CSV出力（文科省・内閣府集計）</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="業務画面切替">
+      <button type="button" role="tab" id="tab-btn-grid" class="tab-btn is-active" aria-selected="true" onclick="switchTab('grid')">
+        <i data-lucide="table" width="16" height="16" aria-hidden="true"></i>
+        <span>Excel風入力グリッド</span>
+      </button>
+      <button type="button" role="tab" id="tab-btn-summary" class="tab-btn" aria-selected="false" onclick="switchTab('summary')">
+        <i data-lucide="bar-chart-3" width="16" height="16" aria-hidden="true"></i>
+        <span>まとめ総括表（文科省・内閣府・業種別）</span>
+      </button>
+      <button type="button" role="tab" id="tab-btn-analytics" class="tab-btn" aria-selected="false" onclick="switchTab('analytics')">
+        <i data-lucide="trending-up" width="16" height="16" aria-hidden="true"></i>
+        <span>月次執行グラフ・要対応アラート</span>
+      </button>
+      <button type="button" role="tab" id="tab-btn-logs" class="tab-btn" aria-selected="false" onclick="switchTab('logs')">
+        <i data-lucide="history" width="16" height="16" aria-hidden="true"></i>
+        <span>保存履歴・アクセスログ</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: EXCEL-STYLE GRID -->
+    <section id="tab-panel-grid" role="tabpanel" aria-labelledby="tab-btn-grid" style="display: flex; flex-direction: column; gap: var(--space-md);">
+      <!-- Filter & Column Preset Toolbar -->
+      <div class="filter-bar">
+        <div class="field-group">
+          <label for="filter-search" class="field-label">キーワード検索（業務コード・企業名・課題名・研究者）</label>
+          <input type="text" id="filter-search" class="input-control" oninput="renderGrid()">
+        </div>
+
+        <div class="field-group">
+          <label for="filter-category" class="field-label">種別フィルタ</label>
+          <select id="filter-category" class="select-control" onchange="renderGrid()">
+            <option value="ALL">すべての種別</option>
+            <option value="共同研究">共同研究</option>
+            <option value="受託研究">受託研究</option>
+            <option value="奨学金">奨学金</option>
+            <option value="助成金・補助金">助成金・補助金</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="select-col-group" class="field-label">表示列グループ</label>
+          <select id="select-col-group" class="select-control" onchange="renderGrid()">
+            <option value="overview">主要項目・受入・累計・残高</option>
+            <option value="income">4月〜3月 月別入金額</option>
+            <option value="expense">4月〜3月 月別使用額</option>
+            <option value="all">全項目表示（Excel完全列）</option>
+          </select>
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="chk-include-examples" checked onchange="toggleIncludeExamples(this.checked)">
+          <span>「例1〜例5」を集計対象に含める</span>
+        </label>
+      </div>
+
+      <!-- Read-only notice when lock is not held -->
+      <div id="grid-readonly-notice" class="notice-strip is-warning hidden">
+        <div class="notice-body">
+          <i data-lucide="lock" class="notice-icon is-warning" aria-hidden="true"></i>
+          <span id="grid-readonly-text">現在閲覧モードです。セルを編集するには上部の「編集ロックを取得」を実行してください。</span>
+        </div>
+      </div>
+
+      <!-- Grid Container -->
+      <div class="grid-scroll-wrap">
+        <table class="excel-table" aria-label="研究費入力一覧テーブル">
+          <thead id="excel-thead"></thead>
+          <tbody id="excel-tbody"></tbody>
+          <tfoot id="excel-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <!-- Selected Row Detail Editor (All 50 fields neatly structured) -->
+      <section id="detail-editor-panel" class="detail-editor hidden" aria-label="選択行の詳細入力フォーム">
+        <div class="detail-header">
+          <div>
+            <span class="label-mono">ROW DETAIL EDITOR</span>
+            <h3 id="detail-editor-title" class="subhead" style="margin-top: 2px;">案件詳細編集</h3>
+          </div>
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="duplicateSelectedRow()">
+              <i data-lucide="copy" width="14" height="14" aria-hidden="true"></i>
+              <span>この行を複製</span>
+            </button>
+            <button type="button" id="btn-delete-selected" class="btn btn-danger-outline btn-compact" onclick="deleteSelectedRow(this)">
+              <i data-lucide="trash-2" width="14" height="14" aria-hidden="true"></i>
+              <span>この行を削除</span>
+            </button>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="closeDetailEditor()">閉じる</button>
+          </div>
+        </div>
+
+        <div id="detail-editor-fields"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2: SUMMARY TABLES (MEXT & CABINET OFFICE) -->
+    <section id="tab-panel-summary" class="hidden" role="tabpanel" aria-labelledby="tab-btn-summary" style="display: flex; flex-direction: column; gap: var(--space-lg);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+        <div>
+          <h2 class="section-heading">まとめ総括表（文部科学省・内閣府向け自動集計）</h2>
+          <p class="helper-text">入力グリッドの現在値からリアルタイムに集計されます。</p>
+        </div>
+        <div class="field-group" style="width: 220px;">
+          <label for="summary-unit" class="field-label">表示単位</label>
+          <select id="summary-unit" class="select-control" onchange="renderSummaries()">
+            <option value="thousand">千円（提出用フォーマット）</option>
+            <option value="yen">円（実額）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="summary-layout">
+        <!-- MEXT Summary -->
+        <article class="summary-panel">
+          <div>
+            <span class="label-mono">MEXT REPORT</span>
+            <h3 class="subhead">文科省向け回答</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="summary-table" id="tbl-mext"></table>
+          </div>
+        </article>
+
+        <!-- Cabinet Office Summary -->
+        <article class="summary-panel">
+          <div>
+            <span class="label-mono">CABINET OFFICE REPORT</span>
+            <h3 class="subhead">内閣府向け回答</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="summary-table" id="tbl-cabinet"></table>
+          </div>
+        </article>
+
+        <!-- Amount Bracket Breakdown -->
+        <article class="summary-panel">
+          <div>
+            <span class="label-mono">AMOUNT BRACKETS</span>
+            <h3 class="subhead">金額帯別 件数・金額（企業 / 公共）</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="summary-table" id="tbl-brackets"></table>
+          </div>
+        </article>
+
+        <!-- Industry Code Breakdown -->
+        <article class="summary-panel">
+          <div>
+            <span class="label-mono">INDUSTRY CLASSIFICATION</span>
+            <h3 class="subhead">業種別区分集計（民間企業のみ）</h3>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="summary-table" id="tbl-industry"></table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 3: MONTHLY CHART & ALERTS -->
+    <section id="tab-panel-analytics" class="hidden" role="tabpanel" aria-labelledby="tab-btn-analytics" style="display: flex; flex-direction: column; gap: var(--space-lg);">
+      <div class="analytics-grid">
+        <article class="chart-box">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--space-sm);">
+            <div>
+              <h2 class="subhead">月別 入金額・使用額推移</h2>
+              <span class="label-mono">単位：円（4月〜3月）</span>
+            </div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="swatch swatch-blue"></span>月別入金額</span>
+              <span class="legend-item"><span class="swatch swatch-purple"></span>月別使用額</span>
+              <span class="legend-item"><span class="swatch swatch-teal"></span>累計使用額推移</span>
+            </div>
+          </div>
+          <div class="chart-svg-wrap">
+            <svg id="monthly-chart-svg" class="chart-svg" viewBox="0 0 760 260" role="img" aria-label="月別入金額と使用額の棒グラフ"></svg>
+          </div>
+          <div id="chart-month-detail" class="helper-text" style="font-family: var(--font-label);">
+            棒グラフの各月にカーソルを合わせるかクリックすると、月別金額の詳細を表示します。
+          </div>
+        </article>
+
+        <article class="chart-box">
+          <div>
+            <span class="label-mono">EXECUTION ALERTS</span>
+            <h2 class="subhead">残高超過・執行促進対象</h2>
+          </div>
+          <ul id="execution-alert-list" class="alert-list"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: ONEDRIVE & ACCESS LOGS -->
+    <section id="tab-panel-logs" class="hidden" role="tabpanel" aria-labelledby="tab-btn-logs" style="display: flex; flex-direction: column; gap: var(--space-md);">
+      <div class="layer">
+        <h2 class="subhead" style="margin-bottom: var(--space-xs);">OneDrive 保存・同時アクセス操作履歴</h2>
+        <p class="helper-text" style="margin-bottom: var(--space-md);">
+          誰がいつ編集ロックを取得・解放し、どのリビジョンで OneDrive（kaitcco-my.sharepoint.com）へ保存したかを記録します。
+        </p>
+        <div style="overflow-x: auto; background: var(--background);">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>日時</th>
+                <th>担当者</th>
+                <th>対象ファイル</th>
+                <th>操作内容</th>
+              </tr>
+            </thead>
+            <tbody id="audit-log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>参照データ様式：2026年度研究費入力・まとめ表（令和7年度共同研究費実績例1〜例5準拠）</span>
+      <span>保存先：kaitcco-my.sharepoint.com / 研究推進機構 / 機構情報共有 / 研究支援部門 / JST新技術説明会</span>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: ONEDRIVE SAVE CONFIRMATION -->
+  <div id="modal-onedrive" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-od-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="label-ascii">ONEDRIVE SYNC CONFIRMATION</span>
+          <h2 id="modal-od-title" class="section-heading" style="margin-top: 2px;">OneDriveへ保存</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-compact" onclick="closeOneDriveModal()">閉じる</button>
+      </div>
+
+      <div class="onedrive-path-box">
+        <div><strong>保存先ホスト:</strong> kaitcco-my.sharepoint.com</div>
+        <div><strong>フォルダ:</strong> /personal/pst_cco_kanagawa-it_ac_jp/Documents/研究推進機構/機構情報共有/研究支援部門/JST新技術説明会</div>
+        <div><strong>ファイル名:</strong> <span id="od-modal-filename">KAIT_Kyoken_2026</span></div>
+      </div>
+
+      <div class="layer grid-2-cols">
+        <div>
+          <div class="label-mono">対象レコード数</div>
+          <div id="od-modal-count" style="font-weight: 600;">—</div>
+        </div>
+        <div>
+          <div class="label-mono">更新リビジョン</div>
+          <div id="od-modal-rev" style="font-weight: 600;">—</div>
+        </div>
+        <div>
+          <div class="label-mono">受入合計額</div>
+          <div id="od-modal-income" style="font-weight: 600; font-family: var(--font-label);">—</div>
+        </div>
+        <div>
+          <div class="label-mono">保存実行担当者</div>
+          <div id="od-modal-user" style="font-weight: 600;">—</div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="od-save-memo" class="field-label">保存メモ・変更概要（任意）</label>
+        <input type="text" id="od-save-memo" class="input-control">
+      </div>
+
+      <div id="od-modal-status" class="notice-strip hidden">
+        <div class="notice-body">
+          <i data-lucide="loader-2" class="notice-icon is-info" aria-hidden="true"></i>
+          <span id="od-modal-status-text"></span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-tertiary" onclick="closeOneDriveModal()">キャンセル</button>
+        <button type="button" id="btn-confirm-od-save" class="btn btn-primary" onclick="executeOneDriveSave()">
+          <i data-lucide="cloud-upload" width="16" height="16" aria-hidden="true"></i>
+          <span>この内容でOneDriveへ保存</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: MULTI-USER ACCOUNT SWITCH / REGISTER -->
+  <div id="modal-accounts" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-acc-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="label-ascii">STAFF ACCOUNT MANAGEMENT</span>
+          <h2 id="modal-acc-title" class="section-heading" style="margin-top: 2px;">担当者アカウント切替・追加</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-compact" onclick="closeAccountModal()">閉じる</button>
+      </div>
+
+      <p class="helper-text">
+        複数の担当者でアクセスし、同時編集やロック制御・保存履歴の動作を確認できます。
+      </p>
+
+      <div id="modal-acc-list" style="display: flex; flex-direction: column; gap: var(--space-xs);"></div>
+
+      <form onsubmit="handleAddStaffAccount(event)" style="border-top: var(--rule); padding-top: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm);">
+        <h3 class="subhead">新規担当者アカウントを追加</h3>
+        <div class="grid-2-cols">
+          <div class="field-group">
+            <label for="new-acc-id" class="field-label">担当者ID</label>
+            <input type="text" id="new-acc-id" class="input-control" required>
+          </div>
+          <div class="field-group">
+            <label for="new-acc-name" class="field-label">表示名</label>
+            <input type="text" id="new-acc-name" class="input-control" required>
+          </div>
+          <div class="field-group">
+            <label for="new-acc-pw" class="field-label">パスワード</label>
+            <input type="password" id="new-acc-pw" class="input-control" required>
+          </div>
+          <div class="field-group">
+            <label for="new-acc-role" class="field-label">優先順位区分</label>
+            <select id="new-acc-role" class="select-control">
+              <option value="staff">一般担当者（先着優先）</option>
+              <option value="admin">研究支援管理者（優先割込可）</option>
+            </select>
+          </div>
+        </div>
+        <div id="new-acc-msg" class="field-error-msg hidden"></div>
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="submit" class="btn btn-secondary btn-row-height">
+            <i data-lucide="user-plus" width="16" height="16" aria-hidden="true"></i>
+            <span>担当者を追加</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const MONTH_LABELS = [`4月`, `5月`, `6月`, `7月`, `8月`, `9月`, `10月`, `11月`, `12月`, `1月`, `2月`, `3月`];
+    const COMPANY_SIZE_LABELS = {
+      1: `1: 大企業`,
+      5: `5: 中堅企業`,
+      0: `0: 中小企業`,
+      9: `9: 公共`
+    };
+    const INDUSTRY_CODES = [``, `E`, `G`, `K`, `L`, `R`];
+    const INDUSTRY_NAMES = {
+      E: `E: 製造業`,
+      G: `G: 情報通信業`,
+      K: `K: 不動産業・物品賃貸業`,
+      L: `L: 学術研究・専門技術`,
+      R: `R: サービス業（他分類除く）`
+    };
+
+    let appState = null;
+    let activeTab = `grid`;
+    let selectedRowId = null;
+    let pendingInitialUserId = null;
+    let includeExamplesInSummary = true;
+    let isDirty = false;
+
+    function createExampleRows() {
+      return [
+        {
+          id: `ex-1`,
+          isExample: true,
+          no: `例1`,
+          businessCode: `12811213`,
+          category: `共同研究`,
+          clientName: `株式会社ABC`,
+          companySize: 5,
+          location: 1,
+          title: `細胞加工に係る技能訓練を支援するための複合実現技術を用いたトレーニングコンテンツの開発`,
+          researcherCode: `11116`,
+          researcherName: `研究　花子`,
+          period: `R6.7.1～R7.2.28`,
+          prevBalance: 0,
+          isNew: 1,
+          incomeMonths: [0, 0, 0, 0, 0, 500000, 0, 0, 0, 0, 0, 0],
+          uncollectedMar: 0,
+          indirectRate: `auto10`,
+          directCostManual: 454545,
+          indirectCostManual: 45455,
+          expenseMonths: [0, 0, 0, 0, 0, 0, 0, 150000, 0, 0, 300000, 0],
+          industryCode: `E`,
+          department: `F科`,
+          expectedReceipt: 500000,
+          promoNotice: ``
+        },
+        {
+          id: `ex-2`,
+          isExample: true,
+          no: `例2`,
+          businessCode: `10110113`,
+          category: `共同研究`,
+          clientName: `XYZ株式会社`,
+          companySize: 1,
+          location: 0,
+          title: `ステレオ方式3D計測カメラシステム開発`,
+          researcherCode: `11136`,
+          researcherName: `山田　太郎`,
+          period: `R4.5.1～R7.4.30`,
+          prevBalance: 55555,
+          isNew: 0,
+          incomeMonths: [0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 0, 0],
+          uncollectedMar: 0,
+          indirectRate: `auto10`,
+          directCostManual: 909091,
+          indirectCostManual: 90909,
+          expenseMonths: [0, 0, 0, 0, 0, 0, 556000, 0, 444000, 0, 0, 0],
+          industryCode: `E`,
+          department: `G科`,
+          expectedReceipt: 1035354,
+          promoNotice: ``
+        },
+        {
+          id: `ex-3`,
+          isExample: true,
+          no: `例3`,
+          businessCode: `10110412`,
+          category: `受託研究`,
+          clientName: `国立研究開発法人科学技術振興機構`,
+          companySize: 9,
+          location: 0,
+          title: `ECHONET Lite機器との相互接続性に関する研究`,
+          researcherCode: `10845`,
+          researcherName: `神奈川　大子`,
+          period: `R6.11.1～R7.10.31`,
+          prevBalance: 0,
+          isNew: 1,
+          incomeMonths: [0, 65000000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          uncollectedMar: 0,
+          indirectRate: `auto30`,
+          directCostManual: 50000000,
+          indirectCostManual: 15000000,
+          expenseMonths: [0, 0, 0, 0, 0, 20000000, 0, 15000000, 0, 0, 15000000, 0],
+          industryCode: ``,
+          department: `J科`,
+          expectedReceipt: 65000000,
+          promoNotice: ``
+        },
+        {
+          id: `ex-4`,
+          isExample: true,
+          no: `例4`,
+          businessCode: `10110511`,
+          category: `受託研究`,
+          clientName: `国土交通省`,
+          companySize: 9,
+          location: 0,
+          title: `ECHONET Lite機器との相互接続性に関する研究`,
+          researcherCode: `10845`,
+          researcherName: `日本　一郎`,
+          period: `R7.11.1～R8.10.31`,
+          prevBalance: 0,
+          isNew: 1,
+          incomeMonths: [0, 0, 13000000, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          uncollectedMar: 0,
+          indirectRate: `auto30`,
+          directCostManual: 10000000,
+          indirectCostManual: 3000000,
+          expenseMonths: [0, 0, 0, 0, 0, 0, 0, 1500000, 0, 3750000, 4750000, 0],
+          industryCode: ``,
+          department: `G科`,
+          expectedReceipt: 13000000,
+          promoNotice: ``
+        },
+        {
+          id: `ex-5`,
+          isExample: true,
+          no: `例5`,
+          businessCode: `10111312`,
+          category: `助成金・補助金`,
+          clientName: `KAIT財団`,
+          companySize: 9,
+          location: 0,
+          title: `電気集じん装置の軽量化・省エネルギー化に関する研究`,
+          researcherCode: `10806`,
+          researcherName: `本物　ジュン`,
+          period: `R7.4.1～R8.3.31`,
+          prevBalance: 0,
+          isNew: 1,
+          incomeMonths: [0, 0, 750000, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          uncollectedMar: 0,
+          indirectRate: `zero`,
+          directCostManual: 750000,
+          indirectCostManual: 0,
+          expenseMonths: [0, 0, 0, 0, 0, 0, 0, 150000, 600000, 0, 0, 0],
+          industryCode: ``,
+          department: `X科`,
+          expectedReceipt: 750000,
+          promoNotice: `11月25日`
+        }
+      ];
+    }
+
+    function createBlankRow(noLabel) {
+      return {
+        id: `row-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        isExample: false,
+        no: String(noLabel),
+        businessCode: ``,
+        category: `共同研究`,
+        clientName: ``,
+        companySize: 1,
+        location: 1,
+        title: ``,
+        researcherCode: ``,
+        researcherName: ``,
+        period: ``,
+        prevBalance: 0,
+        isNew: 1,
+        incomeMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMar: 0,
+        indirectRate: `auto10`,
+        directCostManual: 0,
+        indirectCostManual: 0,
+        expenseMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        industryCode: `E`,
+        department: ``,
+        expectedReceipt: 0,
+        promoNotice: ``
+      };
+    }
+
+    function buildDefaultState() {
+      const fy2025Rows = createExampleRows();
+      const fy2026Rows = createExampleRows();
+      fy2026Rows.push(createBlankRow(`1`));
+      return {
+        auth: {
+          accounts: [
+            {
+              id: `KAIT`,
+              password: `KAIT`,
+              displayName: `初期担当者（要変更）`,
+              role: `admin`,
+              isDefault: true
+            },
+            {
+              id: `sato_k`,
+              password: `kait2026`,
+              displayName: `研究支援部門 佐藤`,
+              role: `admin`,
+              isDefault: false
+            },
+            {
+              id: `suzuki_m`,
+              password: `kait2026`,
+              displayName: `研究推進課 鈴木`,
+              role: `staff`,
+              isDefault: false
+            }
+          ],
+          currentUserId: null
+        },
+        activeFileId: `KAIT_Kyoken_2026`,
+        files: {
+          KAIT_Kyoken_2025: {
+            fileName: `KAIT_Kyoken_2025`,
+            fiscalYear: 2025,
+            title: `2025年度（令和7年度）共同研究費実績`,
+            lastSavedAt: `2026-03-31 17:15`,
+            lastSavedBy: `研究支援部門 佐藤`,
+            revision: 4,
+            oneDriveSynced: true,
+            rows: fy2025Rows
+          },
+          KAIT_Kyoken_2026: {
+            fileName: `KAIT_Kyoken_2026`,
+            fiscalYear: 2026,
+            title: `2026年度研究費入力・まとめ表`,
+            lastSavedAt: `2026-12-15 14:30`,
+            lastSavedBy: `研究支援部門 佐藤`,
+            revision: 1,
+            oneDriveSynced: true,
+            rows: fy2026Rows
+          }
+        },
+        concurrency: {
+          lockHolderId: null,
+          lockHolderName: null,
+          lockAcquiredAt: null,
+          queue: [],
+          auditLog: [
+            {
+              timestamp: `2026-12-15 14:30`,
+              user: `研究支援部門 佐藤`,
+              file: `KAIT_Kyoken_2026`,
+              action: `OneDriveへ保存（Rev.1）`
+            },
+            {
+              timestamp: `2026-03-31 17:15`,
+              user: `研究支援部門 佐藤`,
+              file: `KAIT_Kyoken_2025`,
+              action: `年度締め・OneDriveへ保存（Rev.4）`
+            }
+          ]
+        }
+      };
+    }
+
+    function computeRowMetrics(row) {
+      const incomeSum = row.incomeMonths.reduce(function(acc, v) { return acc + (Number(v) || 0); }, 0);
+      const incomeTotal = incomeSum + (Number(row.uncollectedMar) || 0);
+      let directCost = 0;
+      let indirectCost = 0;
+
+      if (row.indirectRate === `auto10`) {
+        directCost = Math.round(incomeTotal / 1.1);
+        indirectCost = incomeTotal - directCost;
+      } else if (row.indirectRate === `auto30`) {
+        directCost = Math.round(incomeTotal / 1.3);
+        indirectCost = incomeTotal - directCost;
+      } else if (row.indirectRate === `zero`) {
+        directCost = incomeTotal;
+        indirectCost = 0;
+      } else {
+        directCost = Number(row.directCostManual) || 0;
+        indirectCost = Number(row.indirectCostManual) || 0;
+      }
+
+      const expenseTotal = row.expenseMonths.reduce(function(acc, v) { return acc + (Number(v) || 0); }, 0);
+      const prevBal = Number(row.prevBalance) || 0;
+      const limitAmount = directCost;
+      const currentBalance = prevBal + directCost - expenseTotal;
+      const limitBalance = prevBal + limitAmount - expenseTotal;
+
+      return {
+        incomeTotal: incomeTotal,
+        directCost: directCost,
+        indirectCost: indirectCost,
+        expenseTotal: expenseTotal,
+        currentBalance: currentBalance,
+        limitBalance: limitBalance,
+        limitAmount: limitAmount
+      };
+    }
+
+    function formatAccounting(val) {
+      const num = Math.round(Number(val) || 0);
+      if (num < 0) {
+        return `(${Math.abs(num).toLocaleString(`ja-JP`)})`;
+      }
+      return num.toLocaleString(`ja-JP`);
+    }
+
+    function formatYen(val) {
+      const num = Math.round(Number(val) || 0);
+      if (num < 0) {
+        return `¥(${Math.abs(num).toLocaleString(`ja-JP`)})`;
+      }
+      return `¥${num.toLocaleString(`ja-JP`)}`;
+    }
+
+    function formatNowStamp() {
+      const d = new Date();
+      const pad = function(n) { return String(n).padStart(2, `0`); };
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getCurrentUser() {
+      if (!appState || !appState.auth.currentUserId) return null;
+      return appState.auth.accounts.find(function(a) { return a.id === appState.auth.currentUserId; }) || null;
+    }
+
+    function getActiveFile() {
+      return appState.files[appState.activeFileId];
+    }
+
+    function hasEditLock() {
+      const user = getCurrentUser();
+      if (!user) return false;
+      return appState.concurrency.lockHolderId === user.id;
+    }
+
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        await window.notebookAppApi.setAppState(appState);
+      }
+    }
+
+    function showToast(msg, type) {
+      const box = document.getElementById(`ws-toast`);
+      const textEl = document.getElementById(`ws-toast-text`);
+      if (!box || !textEl) return;
+      box.classList.remove(`hidden`, `is-success`, `is-warning`, `is-error`);
+      if (type === `warning`) box.classList.add(`is-warning`);
+      else if (type === `error`) box.classList.add(`is-error`);
+      else box.classList.add(`is-success`);
+      textEl.textContent = msg;
+    }
+
+    function hideToast() {
+      const box = document.getElementById(`ws-toast`);
+      if (box) box.classList.add(`hidden`);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // ---------------- AUTHENTICATION ----------------
+
+    function renderLoginScreen() {
+      const viewLogin = document.getElementById(`view-login`);
+      const viewWs = document.getElementById(`view-workspace`);
+      if (viewLogin) viewLogin.classList.remove(`hidden`);
+      if (viewWs) viewWs.classList.add(`hidden`);
+
+      const loginPanel = document.getElementById(`panel-login-form`);
+      const setupPanel = document.getElementById(`panel-initial-setup`);
+      if (loginPanel) loginPanel.classList.remove(`hidden`);
+      if (setupPanel) setupPanel.classList.add(`hidden`);
+
+      const listEl = document.getElementById(`registered-accounts-list`);
+      if (listEl && appState) {
+        listEl.innerHTML = appState.auth.accounts.map(function(acc) {
+          const badge = acc.isDefault ? `初期アカウント` : (acc.role === `admin` ? `管理者` : `担当者`);
+          return `<button type="button" class="btn btn-tertiary btn-compact" onclick="prefillAccountId('${escapeHtml(acc.id)}')">${escapeHtml(acc.id)} (${escapeHtml(badge)})</button>`;
+        }).join(``);
+      }
+      refreshIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? `` : str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function prefillAccountId(id) {
+      const idInput = document.getElementById(`login-id`);
+      if (idInput) {
+        idInput.value = id;
+        idInput.focus();
+      }
+    }
+
+    function fillInitialCredentials() {
+      const idInput = document.getElementById(`login-id`);
+      const pwInput = document.getElementById(`login-password`);
+      if (idInput) idInput.value = `KAIT`;
+      if (pwInput) pwInput.value = `KAIT`;
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById(`login-feedback`);
+      const txt = document.getElementById(`login-feedback-text`);
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove(`hidden`);
+      }
+    }
+
+    async function handleLoginSubmit(event) {
+      event.preventDefault();
+      const idVal = (document.getElementById(`login-id`).value || ``).trim();
+      const pwVal = document.getElementById(`login-password`).value || ``;
+      const box = document.getElementById(`login-feedback`);
+      if (box) box.classList.add(`hidden`);
+
+      const account = appState.auth.accounts.find(function(a) {
+        return a.id === idVal && a.password === pwVal;
+      });
+
+      if (!account) {
+        showLoginError(`担当者IDまたはパスワードが一致しません。初期アカウントは ID・パスワードともに「KAIT」です。`);
+        return;
+      }
+
+      if (account.isDefault) {
+        pendingInitialUserId = account.id;
+        const loginPanel = document.getElementById(`panel-login-form`);
+        const setupPanel = document.getElementById(`panel-initial-setup`);
+        if (loginPanel) loginPanel.classList.add(`hidden`);
+        if (setupPanel) setupPanel.classList.remove(`hidden`);
+        const setupId = document.getElementById(`setup-id`);
+        if (setupId) setupId.focus();
+        refreshIcons();
+        return;
+      }
+
+      appState.auth.currentUserId = account.id;
+      await persistState();
+      enterWorkspace();
+    }
+
+    async function handleInitialSetupSubmit(event) {
+      event.preventDefault();
+      const newId = (document.getElementById(`setup-id`).value || ``).trim();
+      const newName = (document.getElementById(`setup-name`).value || ``).trim();
+      const newRole = document.getElementById(`setup-role`).value;
+      const newPw = document.getElementById(`setup-password`).value || ``;
+      const confirmPw = document.getElementById(`setup-password-confirm`).value || ``;
+      const errBox = document.getElementById(`setup-feedback`);
+      const errTxt = document.getElementById(`setup-feedback-text`);
+
+      function fail(msg) {
+        if (errBox && errTxt) {
+          errTxt.textContent = msg;
+          errBox.classList.remove(`hidden`);
+        }
+      }
+
+      if (errBox) errBox.classList.add(`hidden`);
+      if (!newId || newId.toUpperCase() === `KAIT`) {
+        fail(`初期ID「KAIT」以外の任意の担当者IDを入力してください。`);
+        return;
+      }
+      if (newPw.length < 4 || newPw === `KAIT`) {
+        fail(`パスワードは4文字以上で、初期パスワード「KAIT」以外の文字列を設定してください。`);
+        return;
+      }
+      if (newPw !== confirmPw) {
+        fail(`確認用パスワードが一致していません。`);
+        return;
+      }
+      const duplicate = appState.auth.accounts.find(function(a) {
+        return a.id === newId && a.id !== pendingInitialUserId;
+      });
+      if (duplicate) {
+        fail(`ID「${newId}」はすでに登録されています。別のIDを指定してください。`);
+        return;
+      }
+
+      // Replace default KAIT account with user's custom account
+      appState.auth.accounts = appState.auth.accounts.map(function(a) {
+        if (a.id === pendingInitialUserId) {
+          return {
+            id: newId,
+            password: newPw,
+            displayName: newName || newId,
+            role: newRole,
+            isDefault: false
+          };
+        }
+        return a;
+      });
+
+      appState.auth.currentUserId = newId;
+      pendingInitialUserId = null;
+      appState.concurrency.auditLog.unshift({
+        timestamp: formatNowStamp(),
+        user: newName || newId,
+        file: appState.activeFileId,
+        action: `初回ID・パスワード設定完了（ID: ${newId}）`
+      });
+      await persistState();
+      enterWorkspace();
+      showToast(`担当者アカウント「${newName || newId}」を設定し、ログインしました。次回からは新しいID・パスワードをご利用ください。`, `success`);
+    }
+
+    function cancelInitialSetup() {
+      pendingInitialUserId = null;
+      renderLoginScreen();
+    }
+
+    async function resetAuthAccounts(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと初期ID「KAIT」へ戻ります`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `初期ID（KAIT）状態に戻す`;
+      const fresh = buildDefaultState();
+      appState.auth = fresh.auth;
+      appState.concurrency.lockHolderId = null;
+      appState.concurrency.lockHolderName = null;
+      appState.concurrency.lockAcquiredAt = null;
+      appState.concurrency.queue = [];
+      await persistState();
+      renderLoginScreen();
+    }
+
+    async function handleLogout() {
+      const user = getCurrentUser();
+      if (user && appState.concurrency.lockHolderId === user.id) {
+        appState.concurrency.lockHolderId = null;
+        appState.concurrency.lockHolderName = null;
+        appState.concurrency.lockAcquiredAt = null;
+        appState.concurrency.auditLog.unshift({
+          timestamp: formatNowStamp(),
+          user: user.displayName,
+          file: appState.activeFileId,
+          action: `ログアウトに伴い編集ロック自動解放`
+        });
+      }
+      appState.auth.currentUserId = null;
+      await persistState();
+      renderLoginScreen();
+    }
+
+    // ---------------- WORKSPACE RENDERING ----------------
+
+    function enterWorkspace() {
+      const viewLogin = document.getElementById(`view-login`);
+      const viewWs = document.getElementById(`view-workspace`);
+      if (viewLogin) viewLogin.classList.add(`hidden`);
+      if (viewWs) viewWs.classList.remove(`hidden`);
+
+      renderWorkspaceAll();
+    }
+
+    function renderWorkspaceAll() {
+      renderHeaderAndFiles();
+      renderConcurrencyPanel();
+      renderKpis();
+      renderGrid();
+      renderSummaries();
+      renderAnalytics();
+      renderAuditLogs();
+      refreshIcons();
+    }
+
+    function renderHeaderAndFiles() {
+      const user = getCurrentUser();
+      const file = getActiveFile();
+      if (!user || !file) return;
+
+      const userEl = document.getElementById(`hdr-user-name`);
+      if (userEl) userEl.textContent = `${user.displayName} (${user.id})`;
+
+      const fileTag = document.getElementById(`hdr-file-tag`);
+      if (fileTag) fileTag.textContent = file.fileName;
+
+      const revTag = document.getElementById(`hdr-rev-tag`);
+      if (revTag) revTag.textContent = `Rev.${file.revision}`;
+
+      const syncTag = document.getElementById(`hdr-sync-tag`);
+      if (syncTag) {
+        if (isDirty || !file.oneDriveSynced) {
+          syncTag.className = `tag tag-amber`;
+          syncTag.textContent = `未保存の変更あり`;
+        } else {
+          syncTag.className = `tag tag-green`;
+          syncTag.textContent = `OneDrive 同期済み`;
+        }
+      }
+
+      const yearLbl = document.getElementById(`hdr-year-label`);
+      if (yearLbl) yearLbl.textContent = `${file.fiscalYear}年度`;
+
+      const lastSavedEl = document.getElementById(`file-last-saved`);
+      if (lastSavedEl) lastSavedEl.textContent = `最終保存: ${file.lastSavedAt} (${file.lastSavedBy})`;
+
+      const odFileDisplay = document.getElementById(`onedrive-filename-display`);
+      if (odFileDisplay) odFileDisplay.textContent = file.fileName;
+
+      const sel = document.getElementById(`select-active-file`);
+      if (sel) {
+        const keys = Object.keys(appState.files).sort();
+        sel.innerHTML = keys.map(function(k) {
+          const f = appState.files[k];
+          const selected = k === appState.activeFileId ? `selected` : ``;
+          return `<option value="${escapeHtml(k)}" ${selected}>${escapeHtml(f.fileName)} — ${escapeHtml(f.fiscalYear)}年度 (${f.rows.length}件)</option>`;
+        }).join(``);
+      }
+    }
+
+    async function switchActiveFile(fileId) {
+      if (!appState.files[fileId]) return;
+      appState.activeFileId = fileId;
+      selectedRowId = null;
+      isDirty = false;
+      closeDetailEditor();
+      await persistState();
+      renderWorkspaceAll();
+      showToast(`保存ファイル「${fileId}」を呼び出しました。追記・修正が可能です。`, `success`);
+    }
+
+    async function createNewFiscalYearFile() {
+      const yearInput = document.getElementById(`input-new-year`);
+      const carryChk = document.getElementById(`chk-carry-balance`);
+      const yearNum = Number(yearInput ? yearInput.value : 0);
+      if (!yearNum || yearNum < 2000 || yearNum > 2099) {
+        showToast(`西暦4桁の有効な年度（例：2027）を入力してください。`, `error`);
+        return;
+      }
+
+      const newFileName = `KAIT_Kyoken_${yearNum}`;
+      if (appState.files[newFileName]) {
+        showToast(`ファイル「${newFileName}」はすでに存在します。プルダウンから選択して呼び出してください。`, `warning`);
+        return;
+      }
+
+      const prevFile = getActiveFile();
+      const user = getCurrentUser();
+      const carryOver = carryChk ? carryChk.checked : true;
+      let newRows = [];
+
+      if (carryOver && prevFile) {
+        prevFile.rows.forEach(function(r, idx) {
+          if (r.isExample && !includeExamplesInSummary) return;
+          const m = computeRowMetrics(r);
+          // Carry over active/ongoing rows or rows with remaining balance
+          if (!r.isExample || m.currentBalance !== 0 || r.isNew === 0) {
+            newRows.push({
+              id: `row-${yearNum}-${idx + 1}`,
+              isExample: false,
+              no: String(newRows.length + 1),
+              businessCode: r.businessCode,
+              category: r.category,
+              clientName: r.clientName,
+              companySize: r.companySize,
+              location: r.location,
+              title: r.title,
+              researcherCode: r.researcherCode,
+              researcherName: r.researcherName,
+              period: r.period,
+              prevBalance: m.currentBalance,
+              isNew: 0,
+              incomeMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+              uncollectedMar: 0,
+              indirectRate: r.indirectRate,
+              directCostManual: 0,
+              indirectCostManual: 0,
+              expenseMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+              industryCode: r.industryCode,
+              department: r.department,
+              expectedReceipt: 0,
+              promoNotice: ``
+            });
+          }
+        });
+      }
+
+      if (newRows.length === 0) {
+        newRows.push(createBlankRow(`1`));
+      }
+
+      appState.files[newFileName] = {
+        fileName: newFileName,
+        fiscalYear: yearNum,
+        title: `${yearNum}年度研究費入力・まとめ表`,
+        lastSavedAt: formatNowStamp(),
+        lastSavedBy: user ? user.displayName : `システム`,
+        revision: 1,
+        oneDriveSynced: false,
+        rows: newRows
+      };
+
+      appState.activeFileId = newFileName;
+      appState.concurrency.auditLog.unshift({
+        timestamp: formatNowStamp(),
+        user: user ? user.displayName : `システム`,
+        file: newFileName,
+        action: `新規年度ファイル作成（${carryOver ? `残高繰越あり` : `新規作成`}）`
+      });
+
+      selectedRowId = null;
+      isDirty = true;
+      await persistState();
+      renderWorkspaceAll();
+      showToast(`新規年度ファイル「${newFileName}」を作成しました。OneDriveへ保存して確定してください。`, `success`);
+    }
+
+    // ---------------- CONCURRENCY & LOCKING ----------------
+
+    function renderConcurrencyPanel() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      const conc = appState.concurrency;
+      const card = document.getElementById(`concurrency-card`);
+      const tag = document.getElementById(`lock-status-tag`);
+      const desc = document.getElementById(`lock-status-desc`);
+      const usersEl = document.getElementById(`lock-active-users`);
+
+      const btnAcq = document.getElementById(`btn-acquire-lock`);
+      const btnRel = document.getElementById(`btn-release-lock`);
+      const btnQueue = document.getElementById(`btn-queue-lock`);
+      const btnQueueLbl = document.getElementById(`btn-queue-lock-label`);
+      const btnOverride = document.getElementById(`btn-priority-override`);
+      const btnSim = document.getElementById(`btn-sim-concurrency`);
+      const roNotice = document.getElementById(`grid-readonly-notice`);
+      const roText = document.getElementById(`grid-readonly-text`);
+
+      if (!card || !tag || !desc) return;
+      card.classList.remove(`is-locked-me`, `is-locked-other`);
+
+      const isLocked = Boolean(conc.lockHolderId);
+      const isMine = conc.lockHolderId === user.id;
+
+      if (!isLocked) {
+        tag.className = `tag tag-gray`;
+        tag.textContent = `ロック未取得（閲覧モード）`;
+        desc.textContent = `現在はロック未取得です。同時編集を防ぐため「編集ロックを取得」してからセルを変更してください。`;
+        if (btnAcq) btnAcq.classList.remove(`hidden`);
+        if (btnRel) btnRel.classList.add(`hidden`);
+        if (btnQueue) btnQueue.classList.add(`hidden`);
+        if (btnOverride) btnOverride.classList.add(`hidden`);
+        if (roNotice) roNotice.classList.remove(`hidden`);
+        if (roText) roText.textContent = `現在閲覧モードです。セルを編集するには上部の「編集ロックを取得」を押してください。`;
+      } else if (isMine) {
+        card.classList.add(`is-locked-me`);
+        tag.className = `tag tag-green`;
+        tag.textContent = `編集中ロック保持（優先順位 #1）`;
+        desc.textContent = `あなた（${user.displayName}）が ${conc.lockAcquiredAt} から編集ロックを保持しています。他担当者の上書きはブロックされています。`;
+        if (btnAcq) btnAcq.classList.add(`hidden`);
+        if (btnRel) btnRel.classList.remove(`hidden`);
+        if (btnQueue) btnQueue.classList.add(`hidden`);
+        if (btnOverride) btnOverride.classList.add(`hidden`);
+        if (roNotice) roNotice.classList.add(`hidden`);
+      } else {
+        card.classList.add(`is-locked-other`);
+        tag.className = `tag tag-amber`;
+        tag.textContent = `他担当者が編集中`;
+        desc.textContent = `${conc.lockHolderName} が ${conc.lockAcquiredAt} から編集ロックを保持しています。ロック解放後に追記・修正できます。`;
+        if (btnAcq) btnAcq.classList.add(`hidden`);
+        if (btnRel) btnRel.classList.add(`hidden`);
+        if (btnQueue) {
+          btnQueue.classList.remove(`hidden`);
+          const inQueue = conc.queue.indexOf(user.id) !== -1;
+          if (btnQueueLbl) btnQueueLbl.textContent = inQueue ? `順番待ち解除` : `順番待ちに登録`;
+        }
+        if (btnOverride) {
+          if (user.role === `admin`) btnOverride.classList.remove(`hidden`);
+          else btnOverride.classList.add(`hidden`);
+        }
+        if (roNotice) roNotice.classList.remove(`hidden`);
+        if (roText) roText.textContent = `${conc.lockHolderName} が編集ロック保持中のため読み取り専用です。順番待ちに登録するか、管理者の優先取得を実行してください。`;
+      }
+
+      if (btnSim) {
+        btnSim.textContent = (isLocked && !isMine)
+          ? `他担当者のロックを解除（テスト完了）`
+          : `他担当者の同時編集をシミュレート`;
+      }
+
+      if (usersEl) {
+        const badges = [];
+        badges.push(`<span class="tag tag-blue">あなた: ${escapeHtml(user.displayName)}${isMine ? ` [ロック中]` : ``}</span>`);
+        if (isLocked && !isMine) {
+          badges.push(`<span class="tag tag-amber">${escapeHtml(conc.lockHolderName)} [優先#1 編集中]</span>`);
+        }
+        conc.queue.forEach(function(qid, idx) {
+          const qa = appState.auth.accounts.find(function(a) { return a.id === qid; });
+          const qname = qa ? qa.displayName : qid;
+          badges.push(`<span class="tag tag-gray">待機#${idx + 2}: ${escapeHtml(qname)}</span>`);
+        });
+        usersEl.innerHTML = badges.join(``);
+      }
+
+      const addBtn = document.getElementById(`btn-add-row`);
+      if (addBtn) addBtn.disabled = !isMine;
+    }
+
+    async function acquireEditLock() {
+      const user = getCurrentUser();
+      if (!user) return;
+      if (appState.concurrency.lockHolderId && appState.concurrency.lockHolderId !== user.id) {
+        showToast(`${appState.concurrency.lockHolderName} が現在編集ロックを保持しています。`, `warning`);
+        return;
+      }
+      appState.concurrency.lockHolderId = user.id;
+      appState.concurrency.lockHolderName = user.displayName;
+      appState.concurrency.lockAcquiredAt = formatNowStamp();
+      appState.concurrency.queue = appState.concurrency.queue.filter(function(id) { return id !== user.id; });
+      appState.concurrency.auditLog.unshift({
+        timestamp: formatNowStamp(),
+        user: user.displayName,
+        file: appState.activeFileId,
+        action: `編集ロックを取得（優先順位 #1）`
+      });
+      await persistState();
+      renderWorkspaceAll();
+      showToast(`編集ロックを取得しました。グリッドのセルを直接編集できます。`, `success`);
+    }
+
+    async function releaseEditLock() {
+      const user = getCurrentUser();
+      if (!user || appState.concurrency.lockHolderId !== user.id) return;
+
+      appState.concurrency.auditLog.unshift({
+        timestamp: formatNowStamp(),
+        user: user.displayName,
+        file: appState.activeFileId,
+        action: `編集ロックを解放`
+      });
+
+      if (appState.concurrency.queue.length > 0) {
+        const nextId = appState.concurrency.queue.shift();
+        const nextUser = appState.auth.accounts.find(function(a) { return a.id === nextId; });
+        appState.concurrency.lockHolderId = nextId;
+        appState.concurrency.lockHolderName = nextUser ? nextUser.displayName : nextId;
+        appState.concurrency.lockAcquiredAt = formatNowStamp();
+        appState.concurrency.auditLog.unshift({
+          timestamp: formatNowStamp(),
+          user: appState.concurrency.lockHolderName,
+          file: appState.activeFileId,
+          action: `待機キューより編集ロックを自動引継`
+        });
+      } else {
+        appState.concurrency.lockHolderId = null;
+        appState.concurrency.lockHolderName = null;
+        appState.concurrency.lockAcquiredAt = null;
+      }
+      await persistState();
+      renderWorkspaceAll();
+      showToast(`編集ロックを解放し、閲覧モードに戻りました。`, `success`);
+    }
+
+    async function toggleLockQueue() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const idx = appState.concurrency.queue.indexOf(user.id);
+      if (idx === -1) {
+        appState.concurrency.queue.push(user.id);
+        showToast(`編集順番待ちキューに登録しました（待機順位 #${appState.concurrency.queue.length + 1}）。`, `success`);
+      } else {
+        appState.concurrency.queue.splice(idx, 1);
+        showToast(`順番待ち登録を解除しました。`, `success`);
+      }
+      await persistState();
+      renderConcurrencyPanel();
+      refreshIcons();
+    }
+
+    async function forcePriorityTakeover() {
+      const user = getCurrentUser();
+      if (!user || user.role !== `admin`) return;
+      const prevHolder = appState.concurrency.lockHolderName;
+      appState.concurrency.lockHolderId = user.id;
+      appState.concurrency.lockHolderName = user.displayName;
+      appState.concurrency.lockAcquiredAt = formatNowStamp();
+      appState.concurrency.auditLog.unshift({
+        timestamp: formatNowStamp(),
+        user: user.displayName,
+        file: appState.activeFileId,
+        action: `管理者優先順位により編集ロックを引き継ぎ（前任：${prevHolder}）`
+      });
+      await persistState();
+      renderWorkspaceAll();
+      showToast(`管理者優先制御により編集ロックを取得しました。`, `warning`);
+    }
+
+    async function toggleSimulatedOtherLock() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const conc = appState.concurrency;
+
+      if (conc.lockHolderId && conc.lockHolderId !== user.id) {
+        const releasedBy = conc.lockHolderName;
+        conc.auditLog.unshift({
+          timestamp: formatNowStamp(),
+          user: releasedBy,
+          file: appState.activeFileId,
+          action: `編集ロックを解放（他担当者セッション終了）`
+        });
+        if (conc.queue.indexOf(user.id) !== -1) {
+          conc.queue = conc.queue.filter(function(id) { return id !== user.id; });
+          conc.lockHolderId = user.id;
+          conc.lockHolderName = user.displayName;
+          conc.lockAcquiredAt = formatNowStamp();
+          showToast(`${releasedBy} がロックを解放したため、順番待ちキューからあなたへ編集権が移譲されました。`, `success`);
+        } else {
+          conc.lockHolderId = null;
+          conc.lockHolderName = null;
+          conc.lockAcquiredAt = null;
+          showToast(`${releasedBy} が編集ロックを解放しました。編集ロックを取得できます。`, `success`);
+        }
+      } else {
+        const other = appState.auth.accounts.find(function(a) { return a.id !== user.id; }) || {
+          id: `suzuki_m`,
+          displayName: `研究推進課 鈴木`
+        };
+        conc.lockHolderId = other.id;
+        conc.lockHolderName = other.displayName;
+        conc.lockAcquiredAt = formatNowStamp();
+        conc.auditLog.unshift({
+          timestamp: formatNowStamp(),
+          user: other.displayName,
+          file: appState.activeFileId,
+          action: `同時アクセス検証：編集ロックを取得`
+        });
+        showToast(`${other.displayName} が同時アクセスし編集ロックを取得しました（あなたの画面は読み取り専用になります）。`, `warning`);
+      }
+
+      await persistState();
+      renderWorkspaceAll();
+    }
+
+    // ---------------- KPI & DATA FILTERING ----------------
+
+    function getAggregatableRows() {
+      const file = getActiveFile();
+      if (!file) return [];
+      return file.rows.filter(function(r) {
+        if (!includeExamplesInSummary && r.isExample) return false;
+        return true;
+      });
+    }
+
+    function renderKpis() {
+      const rows = getAggregatableRows();
+      let incomeSum = 0;
+      let directSum = 0;
+      let indirectSum = 0;
+      let expenseSum = 0;
+      let balanceSum = 0;
+      let newCount = 0;
+      let contCount = 0;
+      let activeCount = 0;
+      let negativeCount = 0;
+      let promoCount = 0;
+
+      rows.forEach(function(r) {
+        const m = computeRowMetrics(r);
+        const hasActivity = m.incomeTotal > 0 || m.expenseTotal > 0 || r.prevBalance !== 0 || (r.clientName || ``).trim() !== ``;
+        if (hasActivity) {
+          activeCount++;
+          if (Number(r.isNew) === 1) newCount++;
+          else contCount++;
+        }
+        incomeSum += m.incomeTotal;
+        directSum += m.directCost;
+        indirectSum += m.indirectCost;
+        expenseSum += m.expenseTotal;
+        balanceSum += m.currentBalance;
+        if (m.currentBalance < 0) negativeCount++;
+        if ((r.promoNotice || ``).trim() !== ``) promoCount++;
+      });
+
+      const rate = directSum > 0 ? ((expenseSum / directSum) * 100).toFixed(1) : `0.0`;
+
+      const elInc = document.getElementById(`kpi-income-total`);
+      const elCnt = document.getElementById(`kpi-count-sub`);
+      const elDir = document.getElementById(`kpi-direct-total`);
+      const elInd = document.getElementById(`kpi-indirect-sub`);
+      const elExp = document.getElementById(`kpi-expense-total`);
+      const elRate = document.getElementById(`kpi-exec-rate`);
+      const elBal = document.getElementById(`kpi-balance-total`);
+      const elAlt = document.getElementById(`kpi-alert-sub`);
+
+      if (elInc) elInc.textContent = formatYen(incomeSum);
+      if (elCnt) elCnt.textContent = `${activeCount}件（新規 ${newCount} / 継続 ${contCount}）`;
+      if (elDir) elDir.textContent = formatYen(directSum);
+      if (elInd) elInd.textContent = `間接経費 ${formatYen(indirectSum)}`;
+      if (elExp) elExp.textContent = formatYen(expenseSum);
+      if (elRate) elRate.textContent = `直接経費執行率 ${rate}%`;
+      if (elBal) {
+        elBal.textContent = formatYen(balanceSum);
+        elBal.style.color = balanceSum < 0 ? `var(--error)` : `var(--on-surface)`;
+      }
+      if (elAlt) elAlt.textContent = `残高超過 ${negativeCount}件 / 促進連絡 ${promoCount}件`;
+    }
+
+    function toggleIncludeExamples(checked) {
+      includeExamplesInSummary = Boolean(checked);
+      renderKpis();
+      renderSummaries();
+      renderAnalytics();
+    }
+
+    // ---------------- EXCEL-STYLE GRID ----------------
+
+    function getFilteredGridRows() {
+      const file = getActiveFile();
+      if (!file) return [];
+      const search = (document.getElementById(`filter-search`) ? document.getElementById(`filter-search`).value : ``).trim().toLowerCase();
+      const cat = document.getElementById(`filter-category`) ? document.getElementById(`filter-category`).value : `ALL`;
+
+      return file.rows.filter(function(r) {
+        if (cat !== `ALL` && r.category !== cat) return false;
+        if (search) {
+          const hay = `${r.no} ${r.businessCode} ${r.clientName} ${r.title} ${r.researcherName} ${r.department}`.toLowerCase();
+          if (hay.indexOf(search) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderGrid() {
+      const thead = document.getElementById(`excel-thead`);
+      const tbody = document.getElementById(`excel-tbody`);
+      const tfoot = document.getElementById(`excel-tfoot`);
+      if (!thead || !tbody || !tfoot) return;
+
+      const file = getActiveFile();
+      const colGroup = document.getElementById(`select-col-group`) ? document.getElementById(`select-col-group`).value : `overview`;
+      const canEdit = hasEditLock();
+      const roAttr = canEdit ? `` : `readonly`;
+      const disAttr = canEdit ? `` : `disabled`;
+      const prevYear = file ? file.fiscalYear - 1 : 2025;
+      const curYear = file ? file.fiscalYear : 2026;
+
+      let headHtml = `<tr>
+        <th class="sticky-col-1">No</th>
+        <th>操作</th>
+        <th>業務コード</th>
+        <th>種別</th>
+        <th>受託先企業</th>
+        <th>研究課題名</th>
+        <th>研究者</th>`;
+
+      if (colGroup === `overview` || colGroup === `all`) {
+        headHtml += `
+          <th>企業規模</th>
+          <th>所在地</th>
+          <th>氏名コード</th>
+          <th>契約期間</th>
+          <th class="num-col">${prevYear}年度末残高</th>
+          <th>新規/継続</th>`;
+      }
+      if (colGroup === `income` || colGroup === `all`) {
+        MONTH_LABELS.forEach(function(m) {
+          headHtml += `<th class="num-col">${m}入金</th>`;
+        });
+        headHtml += `<th class="num-col">3月未収</th>`;
+      }
+      if (colGroup === `overview` || colGroup === `income` || colGroup === `all`) {
+        headHtml += `
+          <th class="num-col">${curYear}受入合計</th>
+          <th>間接率</th>
+          <th class="num-col">直接経費</th>
+          <th class="num-col">間接経費</th>`;
+      }
+      if (colGroup === `expense` || colGroup === `all`) {
+        MONTH_LABELS.forEach(function(m) {
+          headHtml += `<th class="num-col">${m}使用額</th>`;
+        });
+      }
+      if (colGroup === `overview` || colGroup === `expense` || colGroup === `all`) {
+        headHtml += `
+          <th class="num-col">使用額累計</th>
+          <th class="num-col">現在残高</th>`;
+      }
+      if (colGroup === `overview` || colGroup === `all`) {
+        headHtml += `
+          <th>業種区分</th>
+          <th class="num-col">限度額残高</th>
+          <th class="num-col">限度額</th>
+          <th>学科</th>
+          <th class="num-col">受領予定額</th>
+          <th>執行促進連絡</th>`;
+      }
+      headHtml += `</tr>`;
+      thead.innerHTML = headHtml;
+
+      const rows = getFilteredGridRows();
+      const totals = {
+        prevBalance: 0,
+        incomeMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMar: 0,
+        incomeTotal: 0,
+        directCost: 0,
+        indirectCost: 0,
+        expenseMonths: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        expenseTotal: 0,
+        currentBalance: 0,
+        limitBalance: 0,
+        limitAmount: 0,
+        expectedReceipt: 0
+      };
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="40" style="padding: var(--space-lg); text-align: center; color: var(--on-surface-variant);">条件に一致する案件がありません。検索条件をクリアするか「新規案件を追加」してください。</td></tr>`;
+        tfoot.innerHTML = ``;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function(r) {
+        const m = computeRowMetrics(r);
+        totals.prevBalance += Number(r.prevBalance) || 0;
+        r.incomeMonths.forEach(function(v, i) { totals.incomeMonths[i] += Number(v) || 0; });
+        totals.uncollectedMar += Number(r.uncollectedMar) || 0;
+        totals.incomeTotal += m.incomeTotal;
+        totals.directCost += m.directCost;
+        totals.indirectCost += m.indirectCost;
+        r.expenseMonths.forEach(function(v, i) { totals.expenseMonths[i] += Number(v) || 0; });
+        totals.expenseTotal += m.expenseTotal;
+        totals.currentBalance += m.currentBalance;
+        totals.limitBalance += m.limitBalance;
+        totals.limitAmount += m.limitAmount;
+        totals.expectedReceipt += Number(r.expectedReceipt) || 0;
+
+        const rowClasses = [];
+        if (r.id === selectedRowId) rowClasses.push(`is-selected`);
+        if (r.isExample) rowClasses.push(`is-example-row`);
+        const balCls = m.currentBalance < 0 ? `is-negative` : (m.currentBalance > 0 ? `is-positive` : ``);
+        const limBalCls = m.limitBalance < 0 ? `is-negative` : ``;
+
+        let tr = `<tr class="${rowClasses.join(` `)}" data-row-id="${escapeHtml(r.id)}">
+          <td class="sticky-col-1"><input type="text" class="cell-input is-short" value="${escapeHtml(r.no)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'no', this.value)" aria-label="No"></td>
+          <td><button type="button" class="btn btn-ghost btn-compact" onclick="openDetailEditor('${escapeHtml(r.id)}')">詳細</button></td>
+          <td><input type="text" class="cell-input" style="font-family: var(--font-label); min-width: 88px;" value="${escapeHtml(r.businessCode)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'businessCode', this.value)" aria-label="業務コード"></td>
+          <td>
+            <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'category', this.value)" aria-label="種別">
+              <option value="共同研究" ${r.category === `共同研究` ? `selected` : ``}>共同研究</option>
+              <option value="受託研究" ${r.category === `受託研究` ? `selected` : ``}>受託研究</option>
+              <option value="奨学金" ${r.category === `奨学金` ? `selected` : ``}>奨学金</option>
+              <option value="助成金・補助金" ${r.category === `助成金・補助金` ? `selected` : ``}>助成金・補助金</option>
+            </select>
+          </td>
+          <td><input type="text" class="cell-input is-med" value="${escapeHtml(r.clientName)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'clientName', this.value)" aria-label="受託先企業"></td>
+          <td><input type="text" class="cell-input is-wide" value="${escapeHtml(r.title)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'title', this.value)" aria-label="研究課題名"></td>
+          <td><input type="text" class="cell-input" style="min-width: 105px;" value="${escapeHtml(r.researcherName)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'researcherName', this.value)" aria-label="研究者"></td>`;
+
+        if (colGroup === `overview` || colGroup === `all`) {
+          tr += `
+            <td>
+              <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'companySize', Number(this.value))" aria-label="企業規模">
+                <option value="1" ${Number(r.companySize) === 1 ? `selected` : ``}>1:大企業</option>
+                <option value="5" ${Number(r.companySize) === 5 ? `selected` : ``}>5:中堅</option>
+                <option value="0" ${Number(r.companySize) === 0 ? `selected` : ``}>0:中小</option>
+                <option value="9" ${Number(r.companySize) === 9 ? `selected` : ``}>9:公共</option>
+              </select>
+            </td>
+            <td>
+              <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'location', Number(this.value))" aria-label="契約者所在地">
+                <option value="1" ${Number(r.location) === 1 ? `selected` : ``}>1:県内</option>
+                <option value="0" ${Number(r.location) === 0 ? `selected` : ``}>0:県外</option>
+              </select>
+            </td>
+            <td><input type="text" class="cell-input is-short" style="font-family: var(--font-label);" value="${escapeHtml(r.researcherCode)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'researcherCode', this.value)" aria-label="氏名コード"></td>
+            <td><input type="text" class="cell-input is-med" value="${escapeHtml(r.period)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'period', this.value)" aria-label="契約期間"></td>
+            <td><input type="number" class="cell-input is-num" value="${Number(r.prevBalance) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'prevBalance', Number(this.value))" aria-label="前年度末残高"></td>
+            <td>
+              <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'isNew', Number(this.value))" aria-label="新規継続">
+                <option value="1" ${Number(r.isNew) === 1 ? `selected` : ``}>1:新規</option>
+                <option value="0" ${Number(r.isNew) === 0 ? `selected` : ``}>0:継続</option>
+              </select>
+            </td>`;
+        }
+
+        if (colGroup === `income` || colGroup === `all`) {
+          r.incomeMonths.forEach(function(val, idx) {
+            tr += `<td><input type="number" class="cell-input is-num" value="${Number(val) || 0}" ${roAttr} onchange="updateMonthValue('${escapeHtml(r.id)}', 'incomeMonths', ${idx}, Number(this.value))" aria-label="${MONTH_LABELS[idx]}入金"></td>`;
+          });
+          tr += `<td><input type="number" class="cell-input is-num" value="${Number(r.uncollectedMar) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'uncollectedMar', Number(this.value))" aria-label="3月未収"></td>`;
+        }
+
+        if (colGroup === `overview` || colGroup === `income` || colGroup === `all`) {
+          tr += `
+            <td class="cell-calc">${formatAccounting(m.incomeTotal)}</td>
+            <td>
+              <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'indirectRate', this.value)" aria-label="間接経費率">
+                <option value="auto10" ${r.indirectRate === `auto10` ? `selected` : ``}>10%外枠</option>
+                <option value="auto30" ${r.indirectRate === `auto30` ? `selected` : ``}>30%外枠</option>
+                <option value="zero" ${r.indirectRate === `zero` ? `selected` : ``}>0%</option>
+                <option value="manual" ${r.indirectRate === `manual` ? `selected` : ``}>手入力</option>
+              </select>
+            </td>`;
+          if (r.indirectRate === `manual`) {
+            tr += `
+              <td><input type="number" class="cell-input is-num" value="${Number(r.directCostManual) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'directCostManual', Number(this.value))" aria-label="直接経費"></td>
+              <td><input type="number" class="cell-input is-num" value="${Number(r.indirectCostManual) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'indirectCostManual', Number(this.value))" aria-label="間接経費"></td>`;
+          } else {
+            tr += `
+              <td class="cell-calc">${formatAccounting(m.directCost)}</td>
+              <td class="cell-calc">${formatAccounting(m.indirectCost)}</td>`;
+          }
+        }
+
+        if (colGroup === `expense` || colGroup === `all`) {
+          r.expenseMonths.forEach(function(val, idx) {
+            tr += `<td><input type="number" class="cell-input is-num" value="${Number(val) || 0}" ${roAttr} onchange="updateMonthValue('${escapeHtml(r.id)}', 'expenseMonths', ${idx}, Number(this.value))" aria-label="${MONTH_LABELS[idx]}使用額"></td>`;
+          });
+        }
+
+        if (colGroup === `overview` || colGroup === `expense` || colGroup === `all`) {
+          tr += `
+            <td class="cell-calc">${formatAccounting(m.expenseTotal)}</td>
+            <td class="cell-calc ${balCls}">${formatAccounting(m.currentBalance)}</td>`;
+        }
+
+        if (colGroup === `overview` || colGroup === `all`) {
+          tr += `
+            <td>
+              <select class="cell-select" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'industryCode', this.value)" aria-label="業種別区分">
+                <option value="" ${r.industryCode === `` ? `selected` : ``}>—</option>
+                <option value="E" ${r.industryCode === `E` ? `selected` : ``}>E</option>
+                <option value="G" ${r.industryCode === `G` ? `selected` : ``}>G</option>
+                <option value="K" ${r.industryCode === `K` ? `selected` : ``}>K</option>
+                <option value="L" ${r.industryCode === `L` ? `selected` : ``}>L</option>
+                <option value="R" ${r.industryCode === `R` ? `selected` : ``}>R</option>
+              </select>
+            </td>
+            <td class="cell-calc ${limBalCls}">${formatAccounting(m.limitBalance)}</td>
+            <td class="cell-calc">${formatAccounting(m.limitAmount)}</td>
+            <td><input type="text" class="cell-input is-short" value="${escapeHtml(r.department)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'department', this.value)" aria-label="学科"></td>
+            <td><input type="number" class="cell-input is-num" value="${Number(r.expectedReceipt) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'expectedReceipt', Number(this.value))" aria-label="受領予定額"></td>
+            <td><input type="text" class="cell-input" style="min-width: 90px;" value="${escapeHtml(r.promoNotice)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'promoNotice', this.value)" aria-label="執行促進連絡"></td>`;
+        }
+
+        tr += `</tr>`;
+        return tr;
+      }).join(``);
+
+      // Footer totals row
+      let foot = `<tr>
+        <td class="sticky-col-1">総計</td>
+        <td>${rows.length}件</td>
+        <td></td><td></td><td></td><td></td><td></td>`;
+      if (colGroup === `overview` || colGroup === `all`) {
+        foot += `<td></td><td></td><td></td><td></td>
+          <td class="num-col">${formatAccounting(totals.prevBalance)}</td>
+          <td></td>`;
+      }
+      if (colGroup === `income` || colGroup === `all`) {
+        totals.incomeMonths.forEach(function(v) {
+          foot += `<td class="num-col">${formatAccounting(v)}</td>`;
+        });
+        foot += `<td class="num-col">${formatAccounting(totals.uncollectedMar)}</td>`;
+      }
+      if (colGroup === `overview` || colGroup === `income` || colGroup === `all`) {
+        foot += `
+          <td class="num-col">${formatAccounting(totals.incomeTotal)}</td>
+          <td></td>
+          <td class="num-col">${formatAccounting(totals.directCost)}</td>
+          <td class="num-col">${formatAccounting(totals.indirectCost)}</td>`;
+      }
+      if (colGroup === `expense` || colGroup === `all`) {
+        totals.expenseMonths.forEach(function(v) {
+          foot += `<td class="num-col">${formatAccounting(v)}</td>`;
+        });
+      }
+      if (colGroup === `overview` || colGroup === `expense` || colGroup === `all`) {
+        foot += `
+          <td class="num-col">${formatAccounting(totals.expenseTotal)}</td>
+          <td class="num-col">${formatAccounting(totals.currentBalance)}</td>`;
+      }
+      if (colGroup === `overview` || colGroup === `all`) {
+        foot += `
+          <td></td>
+          <td class="num-col">${formatAccounting(totals.limitBalance)}</td>
+          <td class="num-col">${formatAccounting(totals.limitAmount)}</td>
+          <td></td>
+          <td class="num-col">${formatAccounting(totals.expectedReceipt)}</td>
+          <td></td>`;
+      }
+      foot += `</tr>`;
+      tfoot.innerHTML = foot;
+    }
+
+    async function updateRowField(rowId, field, value) {
+      if (!hasEditLock()) return;
+      const file = getActiveFile();
+      if (!file) return;
+      const row = file.rows.find(function(r) { return r.id === rowId; });
+      if (!row) return;
+      row[field] = value;
+      file.oneDriveSynced = false;
+      isDirty = true;
+      await persistState();
+      renderHeaderAndFiles();
+      renderKpis();
+      renderGrid();
+      renderSummaries();
+      renderAnalytics();
+      if (selectedRowId === rowId) renderDetailEditor(row);
+    }
+
+    async function updateMonthValue(rowId, arrayField, monthIdx, value) {
+      if (!hasEditLock()) return;
+      const file = getActiveFile();
+      if (!file) return;
+      const row = file.rows.find(function(r) { return r.id === rowId; });
+      if (!row) return;
+      row[arrayField][monthIdx] = Number(value) || 0;
+      file.oneDriveSynced = false;
+      isDirty = true;
+      await persistState();
+      renderHeaderAndFiles();
+      renderKpis();
+      renderGrid();
+      renderSummaries();
+      renderAnalytics();
+      if (selectedRowId === rowId) renderDetailEditor(row);
+    }
+
+    async function addNewResearchRow() {
+      if (!hasEditLock()) {
+        showToast(`行を追加するには編集ロックを取得してください。`, `warning`);
+        return;
+      }
+      const file = getActiveFile();
+      if (!file) return;
+      const nonExampleCount = file.rows.filter(function(r) { return !r.isExample; }).length;
+      const newRow = createBlankRow(String(nonExampleCount + 1));
+      file.rows.push(newRow);
+      file.oneDriveSynced = false;
+      isDirty = true;
+      selectedRowId = newRow.id;
+      await persistState();
+      renderWorkspaceAll();
+      openDetailEditor(newRow.id);
+      showToast(`新規案件行（No.${newRow.no}）を追加しました。`, `success`);
+    }
+
+    function openDetailEditor(rowId) {
+      const file = getActiveFile();
+      if (!file) return;
+      const row = file.rows.find(function(r) { return r.id === rowId; });
+      if (!row) return;
+      selectedRowId = rowId;
+      renderGrid();
+      renderDetailEditor(row);
+      const panel = document.getElementById(`detail-editor-panel`);
+      if (panel) panel.classList.remove(`hidden`);
+      refreshIcons();
+    }
+
+    function closeDetailEditor() {
+      selectedRowId = null;
+      const panel = document.getElementById(`detail-editor-panel`);
+      if (panel) panel.classList.add(`hidden`);
+      renderGrid();
+    }
+
+    function renderDetailEditor(r) {
+      const titleEl = document.getElementById(`detail-editor-title`);
+      const bodyEl = document.getElementById(`detail-editor-fields`);
+      if (!titleEl || !bodyEl) return;
+
+      const m = computeRowMetrics(r);
+      const canEdit = hasEditLock();
+      const roAttr = canEdit ? `` : `readonly`;
+      const disAttr = canEdit ? `` : `disabled`;
+
+      titleEl.textContent = `No.${r.no} — ${r.clientName || `新規案件`}（現在残高: ${formatYen(m.currentBalance)}）`;
+
+      let html = `
+        <div class="detail-grid-4">
+          <div class="field-group">
+            <label for="det-no" class="field-label">No</label>
+            <input type="text" id="det-no" class="input-control" value="${escapeHtml(r.no)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'no', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-bcode" class="field-label">業務コード</label>
+            <input type="text" id="det-bcode" class="input-control" value="${escapeHtml(r.businessCode)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'businessCode', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-cat" class="field-label">種別</label>
+            <select id="det-cat" class="select-control" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'category', this.value)">
+              <option value="共同研究" ${r.category === `共同研究` ? `selected` : ``}>共同研究</option>
+              <option value="受託研究" ${r.category === `受託研究` ? `selected` : ``}>受託研究</option>
+              <option value="奨学金" ${r.category === `奨学金` ? `selected` : ``}>奨学金</option>
+              <option value="助成金・補助金" ${r.category === `助成金・補助金` ? `selected` : ``}>助成金・補助金</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="det-new" class="field-label">新規・継続区分</label>
+            <select id="det-new" class="select-control" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'isNew', Number(this.value))">
+              <option value="1" ${Number(r.isNew) === 1 ? `selected` : ``}>1: 新規</option>
+              <option value="0" ${Number(r.isNew) === 0 ? `selected` : ``}>0: 継続</option>
+            </select>
+          </div>
+          <div class="field-group span-2-desktop">
+            <label for="det-client" class="field-label">受託先企業・機関名</label>
+            <input type="text" id="det-client" class="input-control" value="${escapeHtml(r.clientName)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'clientName', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-size" class="field-label">企業規模区分</label>
+            <select id="det-size" class="select-control" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'companySize', Number(this.value))">
+              <option value="1" ${Number(r.companySize) === 1 ? `selected` : ``}>1: 大企業</option>
+              <option value="5" ${Number(r.companySize) === 5 ? `selected` : ``}>5: 中堅企業</option>
+              <option value="0" ${Number(r.companySize) === 0 ? `selected` : ``}>0: 中小企業</option>
+              <option value="9" ${Number(r.companySize) === 9 ? `selected` : ``}>9: 公共</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="det-loc" class="field-label">契約者所在地</label>
+            <select id="det-loc" class="select-control" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'location', Number(this.value))">
+              <option value="1" ${Number(r.location) === 1 ? `selected` : ``}>1: 県内</option>
+              <option value="0" ${Number(r.location) === 0 ? `selected` : ``}>0: 県外</option>
+            </select>
+          </div>
+          <div class="field-group span-2-desktop">
+            <label for="det-title" class="field-label">研究課題名</label>
+            <input type="text" id="det-title" class="input-control" value="${escapeHtml(r.title)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'title', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-rcode" class="field-label">氏名コード</label>
+            <input type="text" id="det-rcode" class="input-control" value="${escapeHtml(r.researcherCode)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'researcherCode', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-rname" class="field-label">研究者名</label>
+            <input type="text" id="det-rname" class="input-control" value="${escapeHtml(r.researcherName)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'researcherName', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-period" class="field-label">契約期間</label>
+            <input type="text" id="det-period" class="input-control" value="${escapeHtml(r.period)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'period', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-dept" class="field-label">学科</label>
+            <input type="text" id="det-dept" class="input-control" value="${escapeHtml(r.department)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'department', this.value)">
+          </div>
+          <div class="field-group">
+            <label for="det-ind" class="field-label">業種別区分</label>
+            <select id="det-ind" class="select-control" ${disAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'industryCode', this.value)">
+              <option value="" ${r.industryCode === `` ? `selected` : ``}>— (公共・該当なし)</option>
+              <option value="E" ${r.industryCode === `E` ? `selected` : ``}>E: 製造業</option>
+              <option value="G" ${r.industryCode === `G` ? `selected` : ``}>G: 情報通信業</option>
+              <option value="K" ${r.industryCode === `K` ? `selected` : ``}>K: 不動産・物品賃貸</option>
+              <option value="L" ${r.industryCode === `L` ? `selected` : ``}>L: 学術研究等</option>
+              <option value="R" ${r.industryCode === `R` ? `selected` : ``}>R: サービス業</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="det-promo" class="field-label">執行促進連絡</label>
+            <input type="text" id="det-promo" class="input-control" value="${escapeHtml(r.promoNotice)}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'promoNotice', this.value)">
+          </div>
+        </div>
+
+        <div style="border-top: var(--rule); padding-top: var(--space-md);">
+          <div class="label-mono" style="margin-bottom: var(--space-sm);">月別入金額（4月〜3月）および前年度末残高・3月未収</div>
+          <div class="detail-grid-6">
+            <div class="field-group">
+              <label for="det-prevbal" class="field-label">前年度末残高</label>
+              <input type="number" id="det-prevbal" class="input-control" value="${Number(r.prevBalance) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'prevBalance', Number(this.value))">
+            </div>
+            ${MONTH_LABELS.map(function(ml, idx) {
+              return `<div class="field-group">
+                <label for="det-inc-${idx}" class="field-label">${ml}入金</label>
+                <input type="number" id="det-inc-${idx}" class="input-control" value="${Number(r.incomeMonths[idx]) || 0}" ${roAttr} onchange="updateMonthValue('${escapeHtml(r.id)}', 'incomeMonths', ${idx}, Number(this.value))">
+              </div>`;
+            }).join(``)}
+            <div class="field-group">
+              <label for="det-uncol" class="field-label">3月未収</label>
+              <input type="number" id="det-uncol" class="input-control" value="${Number(r.uncollectedMar) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'uncollectedMar', Number(this.value))">
+            </div>
+            <div class="field-group">
+              <label for="det-exprec" class="field-label">受領予定額</label>
+              <input type="number" id="det-exprec" class="input-control" value="${Number(r.expectedReceipt) || 0}" ${roAttr} onchange="updateRowField('${escapeHtml(r.id)}', 'expectedReceipt', Number(this.value))">
+            </div>
+          </div>
+        </div>
+
+        <div style="border-top: var(--rule); padding-top: var(--space-md);">
+          <div class="label-mono" style="margin-bottom: var(--space-sm);">月別使用額（4月〜3月）</div>
+          <div class="detail-grid-6">
+            ${MONTH_LABELS.map(function(ml, idx) {
+              return `<div class="field-group">
+                <label for="det-exp-${idx}" class="field-label">${ml}使用額</label>
+                <input type="number" id="det-exp-${idx}" class="input-control" value="${Number(r.expenseMonths[idx]) || 0}" ${roAttr} onchange="updateMonthValue('${escapeHtml(r.id)}', 'expenseMonths', ${idx}, Number(this.value))">
+              </div>`;
+            }).join(``)}
+          </div>
+        </div>
+
+        <div class="layer detail-summary-strip">
+          <div>
+            <div class="label-mono">受入合計</div>
+            <div style="font-family: var(--font-label); font-size: 1.125rem; font-weight: 600;">${formatYen(m.incomeTotal)}</div>
+          </div>
+          <div>
+            <div class="label-mono">直接経費（限度額）</div>
+            <div style="font-family: var(--font-label); font-size: 1.125rem; font-weight: 600;">${formatYen(m.directCost)}</div>
+          </div>
+          <div>
+            <div class="label-mono">間接経費</div>
+            <div style="font-family: var(--font-label); font-size: 1.125rem; font-weight: 600;">${formatYen(m.indirectCost)}</div>
+          </div>
+          <div>
+            <div class="label-mono">使用額累計</div>
+            <div style="font-family: var(--font-label); font-size: 1.125rem; font-weight: 600;">${formatYen(m.expenseTotal)}</div>
+          </div>
+          <div>
+            <div class="label-mono">現在残高</div>
+            <div style="font-family: var(--font-label); font-size: 1.125rem; font-weight: 600; color: ${m.currentBalance < 0 ? `var(--error)` : `var(--positive)`};">${formatYen(m.currentBalance)}</div>
+          </div>
+        </div>
+      `;
+
+      bodyEl.innerHTML = html;
+      const delBtn = document.getElementById(`btn-delete-selected`);
+      if (delBtn) delBtn.disabled = !canEdit;
+    }
+
+    async function duplicateSelectedRow() {
+      if (!hasEditLock() || !selectedRowId) {
+        showToast(`行を複製するには編集ロックを取得してください。`, `warning`);
+        return;
+      }
+      const file = getActiveFile();
+      const src = file.rows.find(function(r) { return r.id === selectedRowId; });
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = `row-${Date.now()}`;
+      copy.isExample = false;
+      copy.no = String(file.rows.filter(function(r) { return !r.isExample; }).length + 1);
+      file.rows.push(copy);
+      file.oneDriveSynced = false;
+      isDirty = true;
+      selectedRowId = copy.id;
+      await persistState();
+      renderWorkspaceAll();
+      openDetailEditor(copy.id);
+      showToast(`案件を複製して No.${copy.no} を追加しました。`, `success`);
+    }
+
+    async function deleteSelectedRow(btn) {
+      if (!hasEditLock() || !selectedRowId) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと削除します`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `この行を削除`;
+      const file = getActiveFile();
+      file.rows = file.rows.filter(function(r) { return r.id !== selectedRowId; });
+      file.oneDriveSynced = false;
+      isDirty = true;
+      selectedRowId = null;
+      await persistState();
+      closeDetailEditor();
+      renderWorkspaceAll();
+      showToast(`選択した行を削除しました。`, `success`);
+    }
+
+    // ---------------- SUMMARY AGGREGATIONS (MEXT & CABINET OFFICE) ----------------
+
+    function aggregateGroup(rows, predicate) {
+      let count = 0;
+      let income = 0;
+      let direct = 0;
+      let indirect = 0;
+      rows.forEach(function(r) {
+        const m = computeRowMetrics(r);
+        const active = m.incomeTotal > 0 || m.expenseTotal > 0 || r.prevBalance !== 0 || (r.clientName || ``).trim() !== ``;
+        if (!active) return;
+        if (predicate(r, m)) {
+          count++;
+          income += m.incomeTotal;
+          direct += m.directCost;
+          indirect += m.indirectCost;
+        }
+      });
+      return { count: count, income: income, direct: direct, indirect: indirect };
+    }
+
+    function formatSummaryAmt(val, unitMode) {
+      if (unitMode === `thousand`) {
+        return Math.round(val / 1000).toLocaleString(`ja-JP`);
+      }
+      return Math.round(val).toLocaleString(`ja-JP`);
+    }
+
+    function renderSummaries() {
+      const unitMode = document.getElementById(`summary-unit`) ? document.getElementById(`summary-unit`).value : `thousand`;
+      const unitLabel = unitMode === `thousand` ? `千円` : `円`;
+      const rows = getAggregatableRows();
+
+      const mextRows = [
+        { label: `民間企業新規契約`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) !== 9 && Number(r.isNew) === 1; }) },
+        { label: `企業（合計）`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) !== 9; }) },
+        { label: `大企業（中堅企業含む）`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 1 || Number(r.companySize) === 5; }) },
+        { label: `うち県内企業`, indent: true, data: aggregateGroup(rows, function(r) { return (Number(r.companySize) === 1 || Number(r.companySize) === 5) && Number(r.location) === 1; }) },
+        { label: `中小企業`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 0; }) },
+        { label: `うち県内企業`, indent: true, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 0 && Number(r.location) === 1; }) },
+        { label: `公共新規契約`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 9 && Number(r.isNew) === 1; }) },
+        { label: `公共計`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 9; }) },
+        { label: `総合計`, isTotal: true, data: aggregateGroup(rows, function() { return true; }) }
+      ];
+
+      const cabRows = [
+        { label: `民間企業新規契約`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) !== 9 && Number(r.isNew) === 1; }) },
+        { label: `企業（合計）`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) !== 9; }) },
+        { label: `大企業`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 1; }) },
+        { label: `うち県内企業`, indent: true, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 1 && Number(r.location) === 1; }) },
+        { label: `中堅企業`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 5; }) },
+        { label: `うち県内企業`, indent: true, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 5 && Number(r.location) === 1; }) },
+        { label: `中小企業`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 0; }) },
+        { label: `うち県内企業`, indent: true, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 0 && Number(r.location) === 1; }) },
+        { label: `公共新規契約`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 9 && Number(r.isNew) === 1; }) },
+        { label: `公共計`, data: aggregateGroup(rows, function(r) { return Number(r.companySize) === 9; }) },
+        { label: `総合計`, isTotal: true, data: aggregateGroup(rows, function() { return true; }) }
+      ];
+
+      function buildTableHtml(list) {
+        return `
+          <thead>
+            <tr>
+              <th>区分</th>
+              <th class="num">件数</th>
+              <th class="num">直接経費 (${unitLabel})</th>
+              <th class="num">間接経費 (${unitLabel})</th>
+              <th class="num">合計 (${unitLabel})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(function(item) {
+              const cls = item.isTotal ? `is-total` : (item.indent ? `is-indent` : ``);
+              return `<tr class="${cls}">
+                <td>${escapeHtml(item.label)}</td>
+                <td class="num">${item.data.count}</td>
+                <td class="num">${formatSummaryAmt(item.data.direct, unitMode)}</td>
+                <td class="num">${formatSummaryAmt(item.data.indirect, unitMode)}</td>
+                <td class="num">${formatSummaryAmt(item.data.income, unitMode)}</td>
+              </tr>`;
+            }).join(``)}
+          </tbody>`;
+      }
+
+      const tblMext = document.getElementById(`tbl-mext`);
+      const tblCab = document.getElementById(`tbl-cabinet`);
+      if (tblMext) tblMext.innerHTML = buildTableHtml(mextRows);
+      if (tblCab) tblCab.innerHTML = buildTableHtml(cabRows);
+
+      // Brackets
+      const brackets = [
+        { label: `0円`, test: function(amt) { return amt === 0; } },
+        { label: `〜100万円未満`, test: function(amt) { return amt > 0 && amt < 1000000; } },
+        { label: `〜300万円未満`, test: function(amt) { return amt >= 1000000 && amt < 3000000; } },
+        { label: `〜500万円未満`, test: function(amt) { return amt >= 3000000 && amt < 5000000; } },
+        { label: `〜1,000万円未満`, test: function(amt) { return amt >= 5000000 && amt < 10000000; } },
+        { label: `〜5,000万円未満`, test: function(amt) { return amt >= 10000000 && amt < 50000000; } },
+        { label: `〜1億円未満`, test: function(amt) { return amt >= 50000000 && amt < 100000000; } },
+        { label: `1億円以上`, test: function(amt) { return amt >= 100000000; } }
+      ];
+
+      const tblBrk = document.getElementById(`tbl-brackets`);
+      if (tblBrk) {
+        let corpTotalCnt = 0; let corpTotalAmt = 0;
+        let pubTotalCnt = 0; let pubTotalAmt = 0;
+        const bRowsHtml = brackets.map(function(b) {
+          const corp = aggregateGroup(rows, function(r, m) { return Number(r.companySize) !== 9 && b.test(m.incomeTotal); });
+          const pub = aggregateGroup(rows, function(r, m) { return Number(r.companySize) === 9 && b.test(m.incomeTotal); });
+          corpTotalCnt += corp.count; corpTotalAmt += corp.income;
+          pubTotalCnt += pub.count; pubTotalAmt += pub.income;
+          return `<tr>
+            <td>${b.label}</td>
+            <td class="num">${corp.count}</td>
+            <td class="num">${formatSummaryAmt(corp.income, unitMode)}</td>
+            <td class="num">${pub.count}</td>
+            <td class="num">${formatSummaryAmt(pub.income, unitMode)}</td>
+          </tr>`;
+        }).join(``);
+
+        tblBrk.innerHTML = `
+          <thead>
+            <tr>
+              <th>金額帯</th>
+              <th class="num">企業 件数</th>
+              <th class="num">企業 金額 (${unitLabel})</th>
+              <th class="num">公共 件数</th>
+              <th class="num">公共 金額 (${unitLabel})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${bRowsHtml}
+            <tr class="is-total">
+              <td>合計</td>
+              <td class="num">${corpTotalCnt}</td>
+              <td class="num">${formatSummaryAmt(corpTotalAmt, unitMode)}</td>
+              <td class="num">${pubTotalCnt}</td>
+              <td class="num">${formatSummaryAmt(pubTotalAmt, unitMode)}</td>
+            </tr>
+          </tbody>`;
+      }
+
+      // Industry Breakdown
+      const tblInd = document.getElementById(`tbl-industry`);
+      if (tblInd) {
+        const indList = [`E`, `G`, `K`, `L`, `R`];
+        let totalIndCnt = 0; let totalIndAmt = 0;
+        const iRowsHtml = indList.map(function(code) {
+          const g = aggregateGroup(rows, function(r) { return Number(r.companySize) !== 9 && r.industryCode === code; });
+          totalIndCnt += g.count; totalIndAmt += g.income;
+          return `<tr>
+            <td>${escapeHtml(INDUSTRY_NAMES[code] || code)}</td>
+            <td class="num">${g.count}</td>
+            <td class="num">${formatSummaryAmt(g.income, unitMode)}</td>
+          </tr>`;
+        }).join(``);
+
+        tblInd.innerHTML = `
+          <thead>
+            <tr>
+              <th>業種区分</th>
+              <th class="num">件数</th>
+              <th class="num">受入金額 (${unitLabel})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${iRowsHtml}
+            <tr class="is-total">
+              <td>企業合計</td>
+              <td class="num">${totalIndCnt}</td>
+              <td class="num">${formatSummaryAmt(totalIndAmt, unitMode)}</td>
+            </tr>
+          </tbody>`;
+      }
+    }
+
+    // ---------------- ANALYTICS (MONTHLY SVG CHART & ALERTS) ----------------
+
+    function renderAnalytics() {
+      const rows = getAggregatableRows();
+      const monthlyInc = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      const monthlyExp = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+
+      rows.forEach(function(r) {
+        r.incomeMonths.forEach(function(v, i) { monthlyInc[i] += Number(v) || 0; });
+        r.expenseMonths.forEach(function(v, i) { monthlyExp[i] += Number(v) || 0; });
+      });
+
+      const cumExp = [];
+      let running = 0;
+      monthlyExp.forEach(function(v) {
+        running += v;
+        cumExp.push(running);
+      });
+
+      const maxVal = Math.max(100000, ...monthlyInc, ...monthlyExp, ...cumExp);
+      const svg = document.getElementById(`monthly-chart-svg`);
+      if (svg) {
+        const W = 760;
+        const H = 260;
+        const padL = 68;
+        const padR = 20;
+        const padT = 20;
+        const padB = 34;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const step = plotW / 12;
+
+        let out = ``;
+        // Horizontal gridlines (4 levels)
+        for (let g = 0; g <= 4; g++) {
+          const y = padT + plotH - (plotH * g / 4);
+          const val = Math.round(maxVal * g / 4);
+          const lbl = val >= 1000000 ? `${(val / 1000000).toFixed(0)}M` : `${Math.round(val / 1000)}k`;
+          out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${g === 0 ? `var(--outline)` : `var(--outline-variant)`}" stroke-width="1" />`;
+          out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">${lbl}</text>`;
+        }
+
+        // Bars
+        const barW = Math.max(10, Math.floor(step * 0.34));
+        const linePoints = [];
+
+        MONTH_LABELS.forEach(function(ml, i) {
+          const cx = padL + step * i + step / 2;
+          const incH = (monthlyInc[i] / maxVal) * plotH;
+          const expH = (monthlyExp[i] / maxVal) * plotH;
+          const cumY = padT + plotH - (cumExp[i] / maxVal) * plotH;
+          linePoints.push(`${cx},${cumY}`);
+
+          out += `<rect x="${cx - barW - 1}" y="${padT + plotH - incH}" width="${barW}" height="${Math.max(1, incH)}" fill="var(--data-1)" style="cursor:pointer;" onclick="inspectChartMonth(${i})" onmouseenter="inspectChartMonth(${i})" />`;
+          out += `<rect x="${cx + 1}" y="${padT + plotH - expH}" width="${barW}" height="${Math.max(1, expH)}" fill="var(--data-2)" style="cursor:pointer;" onclick="inspectChartMonth(${i})" onmouseenter="inspectChartMonth(${i})" />`;
+          out += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">${ml}</text>`;
+        });
+
+        // Cumulative line
+        out += `<polyline fill="none" stroke="var(--data-3)" stroke-width="2" points="${linePoints.join(` `)}" />`;
+        linePoints.forEach(function(pt, i) {
+          const coords = pt.split(`,`);
+          out += `<circle cx="${coords[0]}" cy="${coords[1]}" r="3.5" fill="var(--data-3)" style="cursor:pointer;" onclick="inspectChartMonth(${i})" />`;
+        });
+
+        svg.innerHTML = out;
+      }
+
+      // Alerts list
+      const alertEl = document.getElementById(`execution-alert-list`);
+      if (alertEl) {
+        const items = [];
+        rows.forEach(function(r) {
+          const m = computeRowMetrics(r);
+          if (m.currentBalance < 0) {
+            items.push(`<li class="alert-item">
+              <strong>残高超過：No.${escapeHtml(r.no)} ${escapeHtml(r.clientName)}</strong>
+              <span>研究者：${escapeHtml(r.researcherName)} / 現在残高：<strong style="color: var(--error); font-family: var(--font-label);">${formatYen(m.currentBalance)}</strong></span>
+            </li>`);
+          }
+          if ((r.promoNotice || ``).trim() !== ``) {
+            items.push(`<li class="alert-item is-warn">
+              <strong>執行促進連絡：No.${escapeHtml(r.no)} ${escapeHtml(r.clientName)}</strong>
+              <span>研究者：${escapeHtml(r.researcherName)} / 連絡予定：<strong>${escapeHtml(r.promoNotice)}</strong></span>
+            </li>`);
+          }
+        });
+        if (items.length === 0) {
+          items.push(`<li class="alert-item is-warn" style="border-left-color: var(--positive);">
+            <strong>要対応アラートはありません</strong>
+            <span>残高超過および未処理の執行促進対象は検出されませんでした。</span>
+          </li>`);
+        }
+        alertEl.innerHTML = items.join(``);
+      }
+    }
+
+    function inspectChartMonth(idx) {
+      const rows = getAggregatableRows();
+      let inc = 0;
+      let exp = 0;
+      let cum = 0;
+      rows.forEach(function(r) {
+        inc += Number(r.incomeMonths[idx]) || 0;
+        exp += Number(r.expenseMonths[idx]) || 0;
+        for (let k = 0; k <= idx; k++) cum += Number(r.expenseMonths[k]) || 0;
+      });
+      const detail = document.getElementById(`chart-month-detail`);
+      if (detail) {
+        detail.textContent = `${MONTH_LABELS[idx]}実績 — 入金額: ${formatYen(inc)} ／ 使用額: ${formatYen(exp)} ／ 累計使用額: ${formatYen(cum)}`;
+      }
+    }
+
+    // ---------------- AUDIT LOGS ----------------
+
+    function renderAuditLogs() {
+      const tbody = document.getElementById(`audit-log-tbody`);
+      if (!tbody) return;
+      const logs = appState.concurrency.auditLog || [];
+      tbody.innerHTML = logs.slice(0, 30).map(function(l) {
+        return `<tr>
+          <td style="font-family: var(--font-label); white-space: nowrap;">${escapeHtml(l.timestamp)}</td>
+          <td>${escapeHtml(l.user)}</td>
+          <td style="font-family: var(--font-label);">${escapeHtml(l.file)}</td>
+          <td>${escapeHtml(l.action)}</td>
+        </tr>`;
+      }).join(``);
+    }
+
+    // ---------------- TABS ----------------
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const tabs = [`grid`, `summary`, `analytics`, `logs`];
+      tabs.forEach(function(t) {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const isOn = t === tabName;
+        if (btn) {
+          btn.classList.toggle(`is-active`, isOn);
+          btn.setAttribute(`aria-selected`, isOn ? `true` : `false`);
+        }
+        if (panel) {
+          panel.classList.toggle(`hidden`, !isOn);
+        }
+      });
+      if (tabName === `summary`) renderSummaries();
+      if (tabName === `analytics`) renderAnalytics();
+      if (tabName === `logs`) renderAuditLogs();
+      refreshIcons();
+    }
+
+    // ---------------- ONEDRIVE SAVE MODAL ----------------
+
+    function openOneDriveSaveModal() {
+      const file = getActiveFile();
+      const user = getCurrentUser();
+      if (!file || !user) return;
+
+      const rows = getAggregatableRows();
+      let incomeSum = 0;
+      rows.forEach(function(r) { incomeSum += computeRowMetrics(r).incomeTotal; });
+
+      document.getElementById(`od-modal-filename`).textContent = file.fileName;
+      document.getElementById(`od-modal-count`).textContent = `${file.rows.length}行`;
+      document.getElementById(`od-modal-rev`).textContent = `Rev.${file.revision} → Rev.${file.revision + 1}`;
+      document.getElementById(`od-modal-income`).textContent = formatYen(incomeSum);
+      document.getElementById(`od-modal-user`).textContent = user.displayName;
+      document.getElementById(`od-save-memo`).value = ``;
+
+      const statusBox = document.getElementById(`od-modal-status`);
+      if (statusBox) statusBox.classList.add(`hidden`);
+
+      const modal = document.getElementById(`modal-onedrive`);
+      if (modal) modal.classList.remove(`hidden`);
+      refreshIcons();
+    }
+
+    function closeOneDriveModal() {
+      const modal = document.getElementById(`modal-onedrive`);
+      if (modal) modal.classList.add(`hidden`);
+    }
+
+    async function executeOneDriveSave() {
+      const file = getActiveFile();
+      const user = getCurrentUser();
+      if (!file || !user) return;
+
+      const statusBox = document.getElementById(`od-modal-status`);
+      const statusTxt = document.getElementById(`od-modal-status-text`);
+      const btn = document.getElementById(`btn-confirm-od-save`);
+      const memo = (document.getElementById(`od-save-memo`).value || ``).trim();
+
+      if (btn) btn.disabled = true;
+      if (statusBox && statusTxt) {
+        statusBox.classList.remove(`hidden`, `is-success`);
+        statusTxt.textContent = `OneDrive（kaitcco-my.sharepoint.com）へ「${file.fileName}」を保存しています…`;
+      }
+
+      file.revision += 1;
+      file.lastSavedAt = formatNowStamp();
+      file.lastSavedBy = user.displayName;
+      file.oneDriveSynced = true;
+      isDirty = false;
+
+      appState.concurrency.auditLog.unshift({
+        timestamp: file.lastSavedAt,
+        user: user.displayName,
+        file: file.fileName,
+        action: `OneDriveへ保存（Rev.${file.revision}${memo ? ` / ${memo}` : ``}）`
+      });
+
+      await persistState();
+
+      setTimeout(function() {
+        if (btn) btn.disabled = false;
+        closeOneDriveModal();
+        renderWorkspaceAll();
+        showToast(`OneDriveフォルダへ「${file.fileName}」(Rev.${file.revision}) を保存しました。`, `success`);
+      }, 280);
+    }
+
+    // ---------------- ACCOUNT MODAL ----------------
+
+    function openAccountModal() {
+      renderAccountModalList();
+      const modal = document.getElementById(`modal-accounts`);
+      if (modal) modal.classList.remove(`hidden`);
+      refreshIcons();
+    }
+
+    function closeAccountModal() {
+      const modal = document.getElementById(`modal-accounts`);
+      if (modal) modal.classList.add(`hidden`);
+    }
+
+    function renderAccountModalList() {
+      const listEl = document.getElementById(`modal-acc-list`);
+      const cur = getCurrentUser();
+      if (!listEl || !cur) return;
+
+      listEl.innerHTML = appState.auth.accounts.map(function(a) {
+        const isMe = a.id === cur.id;
+        const roleTxt = a.isDefault ? `初期ID（要変更）` : (a.role === `admin` ? `管理者（優先）` : `一般担当者`);
+        return `<div class="layer" style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md);">
+          <div>
+            <strong>${escapeHtml(a.displayName)}</strong>
+            <span class="label-mono" style="margin-left: var(--space-xs);">ID: ${escapeHtml(a.id)} / ${roleTxt}</span>
+          </div>
+          ${isMe
+            ? `<span class="tag tag-blue">現在ログイン中</span>`
+            : (a.isDefault
+                ? `<span class="tag tag-gray">初期アカウント</span>`
+                : `<button type="button" class="btn btn-secondary btn-compact" onclick="switchCurrentUser('${escapeHtml(a.id)}')">この担当者に切替</button>`)
+          }
+        </div>`;
+      }).join(``);
+    }
+
+    async function switchCurrentUser(targetId) {
+      const acc = appState.auth.accounts.find(function(a) { return a.id === targetId; });
+      if (!acc) return;
+      appState.auth.currentUserId = acc.id;
+      await persistState();
+      closeAccountModal();
+      renderWorkspaceAll();
+      showToast(`ログイン担当者を「${acc.displayName}」に切り替えました。`, `success`);
+    }
+
+    async function handleAddStaffAccount(event) {
+      event.preventDefault();
+      const id = (document.getElementById(`new-acc-id`).value || ``).trim();
+      const name = (document.getElementById(`new-acc-name`).value || ``).trim();
+      const pw = document.getElementById(`new-acc-pw`).value || ``;
+      const role = document.getElementById(`new-acc-role`).value;
+      const msgEl = document.getElementById(`new-acc-msg`);
+
+      if (msgEl) msgEl.classList.add(`hidden`);
+      if (!id || appState.auth.accounts.some(function(a) { return a.id === id; })) {
+        if (msgEl) {
+          msgEl.textContent = `無効または重複した担当者IDです。別のIDを指定してください。`;
+          msgEl.classList.remove(`hidden`);
+        }
+        return;
+      }
+
+      appState.auth.accounts.push({
+        id: id,
+        password: pw,
+        displayName: name,
+        role: role,
+        isDefault: false
+      });
+
+      document.getElementById(`new-acc-id`).value = ``;
+      document.getElementById(`new-acc-name`).value = ``;
+      document.getElementById(`new-acc-pw`).value = ``;
+
+      await persistState();
+      renderAccountModalList();
+      showToast(`担当者アカウント「${name}」を追加しました。`, `success`);
+    }
+
+    // ---------------- CSV EXPORT ----------------
+
+    function csvCell(val) {
+      const s = String(val == null ? `` : val);
+      if (/[",\n\r]/.test(s)) {
+        return `"${s.replace(/"/g, `""`)}"`;
+      }
+      return s;
+    }
+
+    function downloadCsvContent(csvBody, filename) {
+      const bomContent = `\uFEFF` + csvBody;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: bomContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([bomContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      showToast(`CSVファイル「${filename}」を出力しました。`, `success`);
+    }
+
+    function exportMainCsv() {
+      const file = getActiveFile();
+      if (!file) return;
+      const curY = file.fiscalYear;
+      const prevY = curY - 1;
+
+      const headers = [
+        `No`, `業務コード`, `種別`, `受託先企業`, `企業規模(1大/5中堅/0中小/9公共)`, `契約者所在地(1県内/0県外)`,
+        `研究課題名`, `氏名コード`, `研究者`, `契約期間`, `${prevY}年度末残高`, `${curY}年度(1新規/0継続)`,
+        ...MONTH_LABELS.map(function(m) { return `${m}入金`; }),
+        `3月未収`, `${curY}年度受入合計`, `直接経費`, `間接経費`,
+        ...MONTH_LABELS.map(function(m) { return `${m}使用額`; }),
+        `使用額累計`, `現在残高`, `業種別区分`, `限度額に対する残高`, `限度額`, `学科`, `受領予定額`, `執行促進連絡`
+      ];
+
+      const lines = [headers.map(csvCell).join(`,`)];
+      file.rows.forEach(function(r) {
+        const m = computeRowMetrics(r);
+        const rowVals = [
+          r.no, r.businessCode, r.category, r.clientName, r.companySize, r.location,
+          r.title, r.researcherCode, r.researcherName, r.period, r.prevBalance, r.isNew,
+          ...r.incomeMonths,
+          r.uncollectedMar, m.incomeTotal, m.directCost, m.indirectCost,
+          ...r.expenseMonths,
+          m.expenseTotal, m.currentBalance, r.industryCode, m.limitBalance, m.limitAmount,
+          r.department, r.expectedReceipt, r.promoNotice
+        ];
+        lines.push(rowVals.map(csvCell).join(`,`));
+      });
+
+      downloadCsvContent(lines.join(`\r\n`), `${file.fileName}_まとめ表.csv`);
+    }
+
+    function exportMinistryCsv() {
+      const file = getActiveFile();
+      if (!file) return;
+      const rows = getAggregatableRows();
+
+      const sections = [
+        [`【文科省向け回答（単位：千円）】`, ``, ``, ``, ``],
+        [`区分`, `件数`, `直接経費(千円)`, `間接経費(千円)`, `合計(千円)`]
+      ];
+      const mextDefs = [
+        [`民間企業新規契約`, function(r) { return Number(r.companySize) !== 9 && Number(r.isNew) === 1; }],
+        [`企業`, function(r) { return Number(r.companySize) !== 9; }],
+        [`大企業（中堅含む）`, function(r) { return Number(r.companySize) === 1 || Number(r.companySize) === 5; }],
+        [`中小企業`, function(r) { return Number(r.companySize) === 0; }],
+        [`公共新規契約`, function(r) { return Number(r.companySize) === 9 && Number(r.isNew) === 1; }],
+        [`公共計`, function(r) { return Number(r.companySize) === 9; }],
+        [`総合計`, function() { return true; }]
+      ];
+      mextDefs.forEach(function(def) {
+        const g = aggregateGroup(rows, def[1]);
+        sections.push([def[0], g.count, Math.round(g.direct / 1000), Math.round(g.indirect / 1000), Math.round(g.income / 1000)]);
+      });
+
+      sections.push([``, ``, ``, ``, ``]);
+      sections.push([`【内閣府向け回答（単位：千円）】`, ``, ``, ``, ``]);
+      sections.push([`区分`, `件数`, `直接経費(千円)`, `間接経費(千円)`, `合計(千円)`]);
+      const cabDefs = [
+        [`大企業`, function(r) { return Number(r.companySize) === 1; }],
+        [`中堅企業`, function(r) { return Number(r.companySize) === 5; }],
+        [`中小企業`, function(r) { return Number(r.companySize) === 0; }],
+        [`公共計`, function(r) { return Number(r.companySize) === 9; }],
+        [`総合計`, function() { return true; }]
+      ];
+      cabDefs.forEach(function(def) {
+        const g = aggregateGroup(rows, def[1]);
+        sections.push([def[0], g.count, Math.round(g.direct / 1000), Math.round(g.indirect / 1000), Math.round(g.income / 1000)]);
+      });
+
+      const csvBody = sections.map(function(row) {
+        return row.map(csvCell).join(`,`);
+      }).join(`\r\n`);
+
+      downloadCsvContent(csvBody, `${file.fileName}_省庁報告集計.csv`);
+    }
+
+    // ---------------- INIT ----------------
+
+    async function initApp() {
+      let loadedState = null;
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        loadedState = await window.notebookAppApi.getAppState();
+      }
+
+      if (loadedState && loadedState.auth && loadedState.files) {
+        appState = loadedState;
+      } else {
+        appState = buildDefaultState();
+        await persistState();
+      }
+
+      if (appState.auth.currentUserId && getCurrentUser()) {
+        enterWorkspace();
+      } else {
+        renderLoginScreen();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
