@@ -1,0 +1,3019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>KAIT 研究費入力・まとめ管理システム | SharePoint リスト連携</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon style core palette */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts (Noto Sans JP first for non-Latin, paired with IBM Plex Sans & Mono) */
+      --font-headline: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans JP', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans JP', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+      --headline-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
+      --subhead-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      color: var(--on-surface);
+      background: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1440px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .num-mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Buttons (Carbon square corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-weight: 400;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+    .btn-danger {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-container);
+    }
+    .btn-danger-solid {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Form Controls (Carbon: gray-10 fill, bottom underline only, visible label above) */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 var(--space-md);
+      background: var(--surface-container-low);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .field-textarea {
+      min-height: 76px;
+      padding: var(--space-sm) var(--space-md);
+      resize: vertical;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      box-shadow: inset 0 -2px 0 var(--focus);
+    }
+    .field-input:disabled, .field-select:disabled, .field-textarea:disabled {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }
+    .field-error .field-input {
+      box-shadow: inset 0 -2px 0 var(--error);
+    }
+    .field-help {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .field-error-msg {
+      font-size: var(--label-size);
+      color: var(--error);
+      font-weight: 500;
+    }
+
+    /* Flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-success {
+      background: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--on-surface);
+    }
+    .tag-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Notification strips */
+    .notice-strip {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .notice-strip.is-success { border-left-color: var(--tertiary); }
+    .notice-strip.is-warning { border-left-color: var(--warning); }
+    .notice-strip.is-error { border-left-color: var(--error); }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      background: var(--background);
+    }
+    .auth-aside {
+      background: var(--surface-container);
+      padding: var(--space-2xl) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: var(--rule);
+    }
+    .auth-main {
+      padding: var(--space-2xl) var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .auth-spec-list {
+      margin: var(--space-lg) 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: var(--rule);
+    }
+    .auth-spec-list li {
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Top App Header (static!) */
+    .app-header {
+      border-bottom: var(--rule);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .app-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .brand-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-bottom: 2px solid transparent;
+    }
+    .kpi-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Asymmetric Workspace Grid: List + Form */
+    .workspace-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .workspace-split.is-full-table {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Command & Filter Row */
+    .command-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .command-bar .field-search {
+      flex: 2 1 220px;
+    }
+    .command-bar .field-filter {
+      flex: 1 1 130px;
+    }
+    .command-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-left: auto;
+    }
+
+    /* SharePoint List Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.sp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84375rem;
+    }
+    table.sp-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    table.sp-table thead th.num-mono {
+      text-align: right;
+    }
+    table.sp-table tbody tr {
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.sp-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.sp-table tbody tr:hover {
+      background: var(--surface-container-high);
+    }
+    table.sp-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    table.sp-table tbody tr.is-locked-other {
+      background: var(--warning-container);
+    }
+    table.sp-table td {
+      padding: var(--space-sm) var(--space-sm);
+      vertical-align: middle;
+    }
+    .cell-title {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .inline-input {
+      width: 100%;
+      min-width: 96px;
+      min-height: 32px;
+      padding: 0 var(--space-xs);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      text-align: right;
+    }
+
+    /* Power Apps Detail / Edit Form Panel */
+    .form-panel {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 2px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      container-type: inline-size;
+    }
+    .form-panel.is-locked-other {
+      border-top-color: var(--warning);
+    }
+    .form-section {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .form-section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .monthly-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+    @container (max-width: 460px) {
+      .form-grid-2, .form-grid-3 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .monthly-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .calc-summary-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Charts & Summary Tables */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .chart-box {
+      min-height: 360px;
+      position: relative;
+      background: var(--background);
+      padding: var(--space-md);
+      border: var(--rule);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Sync Activity Log */
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: var(--rule);
+    }
+    .activity-list li {
+      padding: var(--space-sm) 0;
+      border-bottom: var(--rule);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+    }
+
+    .neg-val {
+      color: var(--error);
+      font-weight: 600;
+    }
+    .pos-val {
+      color: var(--tertiary);
+    }
+    .hidden { display: none !important; }
+
+    /* Toast feedback */
+    .toast-banner {
+      position: fixed;
+      bottom: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 50;
+      background: var(--on-surface);
+      color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-2);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      max-width: 420px;
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 960px) {
+      .workspace-split, .chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .auth-shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .auth-aside {
+        border-right: none;
+        border-bottom: var(--rule);
+        padding: var(--space-lg);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .app-header {
+        padding: var(--space-sm);
+      }
+      .auth-main {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .auth-spec-list li {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xs);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. AUTHENTICATION & INITIAL SETUP VIEW
+       ========================================================= -->
+  <section id="auth-screen" class="auth-shell" aria-label="ログイン画面">
+    <div class="auth-aside">
+      <div>
+        <span class="label-mono">MICROSOFT POWER APPS / SHAREPOINT LIST ARCHITECTURE</span>
+        <h1 class="headline" style="font-size: var(--display-size); margin-top: var(--space-sm);">
+          <strong>KAIT</strong> 共同研究費等<br>入力・まとめ管理ポータル
+        </h1>
+        <p style="margin-top: var(--space-md); color: var(--on-surface-variant); max-width: 52ch;">
+          複数担当者による共同研究費・受託研究費・奨学金・助成金の実績登録、月次執行管理、および文科省・内閣府向け報告データの自動集計を一元化します。
+        </p>
+
+        <ul class="auth-spec-list">
+          <li>
+            <span class="label-mono">保存先フォルダ</span>
+            <span>OneDrive / 研究推進機構 / 機構情報共有 / 研究支援部門 / JST新技術説明会</span>
+          </li>
+          <li>
+            <span class="label-mono">ファイル命名規則</span>
+            <span><strong>KAIT_Kyoken_YYYY</strong>（年度4桁単位で管理・CSV出力）</span>
+          </li>
+          <li>
+            <span class="label-mono">排他制御方式</span>
+            <span>SharePoint リスト・アイテム単位ロック＆バージョン競合検知</span>
+          </li>
+          <li>
+            <span class="label-mono">初期アクセス情報</span>
+            <span>初期ID: <strong>KAIT</strong> ／ 初期パスワード: <strong>KAIT</strong></span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="notice-strip" style="margin-top: var(--space-xl);">
+        <div>
+          <strong>運用手順：</strong> 初回ログイン時に初期ID・パスワード「KAIT」で認証し、続けて担当者ごとの任意のID・パスワードを設定してください。設定後はその認証情報でアクセスできます。
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-main">
+      <!-- Step A: Standard Login -->
+      <div id="auth-step-login">
+        <span class="label-mono">STEP 01 · AUTHENTICATION</span>
+        <h2 class="headline" style="font-size: var(--headline-size); margin-top: var(--space-xs);">
+          担当者<strong>ログイン</strong>
+        </h2>
+        <p id="auth-status-hint" style="margin-top: var(--space-sm); color: var(--on-surface-variant); font-size: 0.875rem;">
+          初回アクセス時は ID「KAIT」、パスワード「KAIT」を入力してください。
+        </p>
+
+        <div id="auth-login-error" class="notice-strip is-error hidden" style="margin-top: var(--space-md);" role="alert">
+          <span id="auth-login-error-text"></span>
+        </div>
+
+        <form class="auth-form" onsubmit="handleLoginSubmit(event)">
+          <div class="field">
+            <label class="field-label" for="login-id">ユーザーID</label>
+            <input class="field-input" id="login-id" type="text" autocomplete="username" value="KAIT" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="login-password">パスワード</label>
+            <input class="field-input" id="login-password" type="password" autocomplete="current-password" value="KAIT" required>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm);">
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="log-in" style="width:16px;height:16px;" aria-hidden="true"></i>
+              ログインする
+            </button>
+            <button type="button" id="btn-reset-auth" class="btn btn-ghost" onclick="handleResetCredentials(this)">
+              初期設定（KAIT）へ戻す
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step B: First-time Custom Credential Setup -->
+      <div id="auth-step-setup" class="hidden">
+        <span class="label-mono">STEP 02 · FIRST-TIME CREDENTIAL SETUP</span>
+        <h2 class="headline" style="font-size: var(--headline-size); margin-top: var(--space-xs);">
+          初回<strong>ID・パスワード設定</strong>
+        </h2>
+        <p style="margin-top: var(--space-sm); color: var(--on-surface-variant); font-size: 0.875rem;">
+          初期認証（KAIT）を確認しました。次回以降に利用する任意のユーザーID、表示名、パスワードを設定してください。
+        </p>
+
+        <div id="auth-setup-error" class="notice-strip is-error hidden" style="margin-top: var(--space-md);" role="alert">
+          <span id="auth-setup-error-text"></span>
+        </div>
+
+        <form class="auth-form" onsubmit="handleSetupSubmit(event)">
+          <div class="field">
+            <label class="field-label" for="setup-id">新しいユーザーID（半角英数字推奨）</label>
+            <input class="field-input" id="setup-id" type="text" placeholder="例: k_sato" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setup-name">担当者名（ロック表示・更新履歴に使用）</label>
+            <input class="field-input" id="setup-name" type="text" placeholder="例: 佐藤 健太（研究支援課）" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setup-password">新しいパスワード（4文字以上）</label>
+            <input class="field-input" id="setup-password" type="password" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="setup-password-confirm">新しいパスワード（確認）</label>
+            <input class="field-input" id="setup-password-confirm" type="password" required>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm);">
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="shield-check" style="width:16px;height:16px;" aria-hidden="true"></i>
+              認証情報を保存して開始
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="cancelFirstSetup()">
+              戻る
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. MAIN ENTERPRISE WORKSPACE (POWER APPS + SHAREPOINT LIST)
+       ========================================================= -->
+  <div id="app-shell" class="hidden">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand-block">
+          <div class="brand-meta">
+            <span class="tag">Power Apps · SharePoint リスト連携</span>
+            <span class="tag tag-success" id="sync-status-badge">
+              <i data-lucide="cloud-check" style="width:14px;height:14px;" aria-hidden="true"></i>
+              SharePoint / OneDrive 同期済
+            </span>
+            <span class="label-mono" id="header-filename-display">KAIT_Kyoken_2026.csv</span>
+          </div>
+          <h1 class="headline" style="font-size: var(--headline-size);">
+            <strong id="header-fy-title">2026年度</strong> 研究費入力・まとめ総括システム
+          </h1>
+        </div>
+
+        <div class="header-controls">
+          <div class="field" style="min-width: 210px;">
+            <label class="field-label" for="fiscal-year-select">管理対象年度 (KAIT_Kyoken_YYYY)</label>
+            <select class="field-select" id="fiscal-year-select" onchange="switchFiscalYear(this.value)"></select>
+          </div>
+          <button type="button" class="btn btn-secondary btn-compact" onclick="toggleNewYearPanel()">
+            <i data-lucide="folder-plus" style="width:16px;height:16px;" aria-hidden="true"></i>
+            新規年度作成
+          </button>
+          <div style="display: flex; align-items: center; gap: var(--space-sm); min-height: 40px; padding: 0 var(--space-sm); background: var(--surface-container);">
+            <i data-lucide="user-check" style="width:16px;height:16px;color:var(--primary);" aria-hidden="true"></i>
+            <span id="current-user-label" style="font-size:0.875rem;font-weight:500;">担当者</span>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="handleLogout()" style="min-height:32px;padding:0 var(--space-sm);">
+              ログアウト
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-grid">
+      <!-- New Fiscal Year Creation Panel (Progressive Disclosure) -->
+      <section id="new-year-panel" class="layer hidden" aria-label="新規年度ファイル作成">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);flex-wrap:wrap;margin-bottom:var(--space-sm);">
+          <h2 class="headline" style="font-size: var(--subhead-size);">
+            <strong>新規年度ファイル作成</strong>（OneDrive / SharePoint リスト初期化）
+          </h2>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="toggleNewYearPanel(false)">閉じる</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-md);align-items:flex-end;">
+          <div class="field" style="width: 160px;">
+            <label class="field-label" for="new-fy-year">年度（西暦4桁）</label>
+            <input class="field-input" id="new-fy-year" type="number" min="2024" max="2040" value="2027">
+          </div>
+          <div class="field" style="min-width: 240px; flex: 1 1 240px;">
+            <label class="field-label" for="new-fy-label">表示名称</label>
+            <input class="field-input" id="new-fy-label" type="text" value="2027年度（令和9年度）">
+          </div>
+          <div class="field" style="min-width: 240px; flex: 1 1 240px;">
+            <label class="field-label" for="new-fy-carryover">前年度残高の繰越設定</label>
+            <select class="field-select" id="new-fy-carryover">
+              <option value="carry">現在年度の継続課題・残高を繰り越す</option>
+              <option value="empty">空のテンプレート（0件）から開始する</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary btn-compact" onclick="createNewFiscalYear()">
+            KAIT_Kyoken_YYYY を生成
+          </button>
+        </div>
+      </section>
+
+      <!-- SharePoint Multi-User Concurrency & Cloud Sync Banner -->
+      <section class="notice-strip" id="concurrency-banner" aria-label="同時アクセス・排他制御ステータス">
+        <div style="display:flex;flex-direction:column;gap:var(--space-xs);">
+          <div style="display:flex;align-items:center;gap:var(--space-sm);flex-wrap:wrap;">
+            <i data-lucide="database" style="width:16px;height:16px;color:var(--primary);" aria-hidden="true"></i>
+            <strong>SharePoint リスト排他制御・リアルタイム同期</strong>
+            <span class="label-mono" id="sp-version-info">LIST v3 · 最終同期: 2026-12-17 10:15</span>
+          </div>
+          <div id="active-locks-summary" style="font-size:0.8125rem;color:var(--on-surface-variant);"></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);align-items:center;">
+          <button type="button" class="btn btn-secondary btn-compact" onclick="simulateConcurrentEdit()">
+            <i data-lucide="users" style="width:15px;height:15px;" aria-hidden="true"></i>
+            他担当者の同時編集をシミュレート
+          </button>
+          <button type="button" class="btn btn-ghost btn-compact" onclick="syncFromSharePoint()">
+            <i data-lucide="refresh-cw" style="width:15px;height:15px;" aria-hidden="true"></i>
+            最新同期
+          </button>
+        </div>
+      </section>
+
+      <!-- KPI Hero Strip -->
+      <section class="kpi-grid" aria-label="主要指標サマリー">
+        <div class="kpi-tile key-tile">
+          <span class="label-mono">受入合計（直接＋間接）</span>
+          <div class="kpi-value" id="kpi-receipt-total">¥0</div>
+          <div class="kpi-sub" id="kpi-receipt-breakdown">直接 ¥0 / 間接 ¥0</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">使用額累計・執行率</span>
+          <div class="kpi-value" id="kpi-exp-total">¥0</div>
+          <div class="kpi-sub" id="kpi-exp-rate">全体執行率 0.0%（対 直接経費＋繰越）</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">現在残高合計</span>
+          <div class="kpi-value" id="kpi-balance-total">¥0</div>
+          <div class="kpi-sub" id="kpi-balance-alert">超過・マイナス課題: 0件</div>
+        </div>
+        <div class="kpi-tile">
+          <span class="label-mono">登録課題数・区分内訳</span>
+          <div class="kpi-value" id="kpi-record-count">0件</div>
+          <div class="kpi-sub" id="kpi-record-breakdown">共同 0 / 受託 0 / 助成・他 0</div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="tab-bar" aria-label="表示モード切替">
+        <button type="button" class="tab-btn is-active" id="tab-btn-list" onclick="switchTab('list')">
+          <i data-lucide="table-2" style="width:16px;height:16px;" aria-hidden="true"></i>
+          研究費データ一覧・入力（SharePoint リスト）
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-charts" onclick="switchTab('charts')">
+          <i data-lucide="bar-chart-3" style="width:16px;height:16px;" aria-hidden="true"></i>
+          月次入出金・執行分析
+        </button>
+        <button type="button" class="tab-btn" id="tab-btn-summary" onclick="switchTab('summary')">
+          <i data-lucide="file-spreadsheet" style="width:16px;height:16px;" aria-hidden="true"></i>
+          文科省・内閣府 集計表 &amp; CSV出力
+        </button>
+      </nav>
+
+      <!-- =====================================================
+           TAB 1: SHAREPOINT LIST GRID + POWER APPS DETAIL FORM
+           ===================================================== -->
+      <section id="tab-panel-list" aria-label="研究費データ一覧と編集フォーム">
+        <div class="command-bar">
+          <div class="field field-search">
+            <label class="field-label" for="search-query">キーワード検索（業務コード・受託先・課題名・研究者）</label>
+            <input class="field-input" id="search-query" type="search" placeholder="例: 10111312, ABC, 山田…" oninput="renderTable()">
+          </div>
+          <div class="field field-filter">
+            <label class="field-label" for="filter-category">種別</label>
+            <select class="field-select" id="filter-category" onchange="renderTable()">
+              <option value="ALL">すべて</option>
+              <option value="共同研究">共同研究</option>
+              <option value="受託研究">受託研究</option>
+              <option value="奨学金">奨学金</option>
+              <option value="助成金・補助金">助成金・補助金</option>
+            </select>
+          </div>
+          <div class="field field-filter">
+            <label class="field-label" for="filter-scale">企業規模・公共</label>
+            <select class="field-select" id="filter-scale" onchange="renderTable()">
+              <option value="ALL">すべて</option>
+              <option value="1">1: 大企業</option>
+              <option value="5">5: 中堅企業</option>
+              <option value="0">0: 中小企業</option>
+              <option value="9">9: 公共</option>
+            </select>
+          </div>
+          <div class="field field-filter">
+            <label class="field-label" for="filter-status">状態フィルタ</label>
+            <select class="field-select" id="filter-status" onchange="renderTable()">
+              <option value="ALL">すべて</option>
+              <option value="NEW">新規契約のみ</option>
+              <option value="CONT">継続契約のみ</option>
+              <option value="ALERT">残高マイナス / 要促進</option>
+              <option value="LOCKED">排他ロック中</option>
+            </select>
+          </div>
+          <div class="command-actions">
+            <button type="button" class="btn btn-ghost btn-compact" id="btn-toggle-inline" onclick="toggleInlineMode()">
+              <i data-lucide="edit-3" style="width:15px;height:15px;" aria-hidden="true"></i>
+              <span id="inline-mode-label">インライン編集: OFF</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-compact" onclick="startNewRecord()">
+              <i data-lucide="plus" style="width:15px;height:15px;" aria-hidden="true"></i>
+              新規課題を追加
+            </button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="exportCSV()">
+              <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+              CSV出力
+            </button>
+          </div>
+        </div>
+
+        <div class="workspace-split" id="workspace-split" style="margin-top: var(--space-md);">
+          <!-- Left: SharePoint List Table -->
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);flex-wrap:wrap;gap:var(--space-sm);">
+              <span class="label-mono" id="table-count-label">表示件数: 0件</span>
+              <span style="font-size:0.75rem;color:var(--on-surface-variant);">
+                行をクリックすると右側の Power Apps 編集フォームで詳細入力・月次明細の編集が可能です
+              </span>
+            </div>
+            <div class="table-wrap">
+              <table class="sp-table" aria-label="研究費リスト">
+                <thead>
+                  <tr>
+                    <th>状態</th>
+                    <th>No</th>
+                    <th>業務コード</th>
+                    <th>種別</th>
+                    <th>受託先企業・機関</th>
+                    <th>研究課題名</th>
+                    <th>研究者</th>
+                    <th class="num-mono">受入合計</th>
+                    <th class="num-mono">使用額累計</th>
+                    <th class="num-mono">現在残高</th>
+                    <th>連絡日</th>
+                  </tr>
+                </thead>
+                <tbody id="records-tbody"></tbody>
+              </table>
+            </div>
+
+            <!-- SharePoint Sync Audit Log -->
+            <div class="layer" style="margin-top: var(--space-md);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-xs);">
+                <h3 class="form-section-title">SharePoint 更新履歴・排他制御ログ</h3>
+                <span class="label-mono" id="folder-path-mono">OneDrive / 研究推進機構 / JST新技術説明会</span>
+              </div>
+              <ul class="activity-list" id="activity-log-list"></ul>
+            </div>
+          </div>
+
+          <!-- Right: Power Apps Detail & Edit Form -->
+          <aside class="form-panel" id="detail-form-panel" aria-label="Power Apps 研究費入力フォーム">
+            <div id="form-empty-state" style="padding: var(--space-xl) var(--space-md); text-align: left;">
+              <span class="label-mono">POWER APPS DETAIL FORM</span>
+              <h3 class="headline" style="font-size: var(--headline-size); margin-top: var(--space-xs);">
+                レコードを選択してください
+              </h3>
+              <p style="color: var(--on-surface-variant); font-size: 0.875rem; margin-top: var(--space-sm);">
+                左側のリストから研究課題を選択するか、「新規課題を追加」をクリックすると、月次入金・使用額・間接経費の自動計算フォームが開きます。
+              </p>
+              <button type="button" class="btn btn-primary btn-compact" style="margin-top: var(--space-md);" onclick="startNewRecord()">
+                新規課題を作成する
+              </button>
+            </div>
+
+            <form id="record-edit-form" class="hidden" onsubmit="saveCurrentRecord(event)">
+              <!-- Form Header & Lock Banner -->
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-sm);flex-wrap:wrap;">
+                <div>
+                  <span class="label-mono" id="form-mode-badge">EDIT MODE · 業務コード #00000000</span>
+                  <h3 class="headline" style="font-size: var(--subhead-size); margin-top: var(--space-xs);" id="form-heading-title">
+                    課題詳細編集
+                  </h3>
+                </div>
+                <div id="form-lock-badge-wrap"></div>
+              </div>
+
+              <!-- Concurrency Conflict / Foreign Lock Warning -->
+              <div id="form-lock-warning" class="notice-strip is-warning hidden">
+                <div>
+                  <strong id="form-lock-warning-title">排他ロック中</strong>
+                  <p id="form-lock-warning-msg" style="margin: var(--space-xs) 0 0; font-size: 0.8125rem;"></p>
+                </div>
+                <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary btn-compact" onclick="forceAcquireLock()">
+                    編集ロックを引き継ぐ
+                  </button>
+                </div>
+              </div>
+
+              <!-- Section 1: Basic & Contract Info -->
+              <div class="form-section">
+                <h4 class="form-section-title">1. 基本・契約情報</h4>
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-no">No</label>
+                    <input class="field-input" id="f-no" type="text" required>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-code">業務コード</label>
+                    <input class="field-input" id="f-code" type="text" required>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-category">種別</label>
+                    <select class="field-select" id="f-category" onchange="handleCategoryChange()">
+                      <option value="共同研究">共同研究</option>
+                      <option value="受託研究">受託研究</option>
+                      <option value="奨学金">奨学金</option>
+                      <option value="助成金・補助金">助成金・補助金</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="f-company">受託先企業・助成機関名</label>
+                  <input class="field-input" id="f-company" type="text" required>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-scale">企業規模区分</label>
+                    <select class="field-select" id="f-scale">
+                      <option value="1">1: 大企業</option>
+                      <option value="5">5: 中堅企業</option>
+                      <option value="0">0: 中小企業</option>
+                      <option value="9">9: 公共</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-location">契約者所在地</label>
+                    <select class="field-select" id="f-location">
+                      <option value="1">1: 県内</option>
+                      <option value="0">0: 県外</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-contract-type">新規・継続</label>
+                    <select class="field-select" id="f-contract-type">
+                      <option value="1">1: 新規</option>
+                      <option value="0">0: 継続</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="f-title">研究課題名</label>
+                  <textarea class="field-textarea" id="f-title" required></textarea>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-res-code">氏名コード</label>
+                    <input class="field-input" id="f-res-code" type="text">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-res-name">研究者氏名</label>
+                    <input class="field-input" id="f-res-name" type="text" required>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-dept">学科</label>
+                    <input class="field-input" id="f-dept" type="text" placeholder="例: G科">
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-period">契約期間</label>
+                    <input class="field-input" id="f-period" type="text" placeholder="例: R7.4.1～R8.3.31">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-sector">業種別区分</label>
+                    <select class="field-select" id="f-sector">
+                      <option value="">（なし / 公共等）</option>
+                      <option value="E">E: 製造業</option>
+                      <option value="G">G: 情報通信業</option>
+                      <option value="K">K: 不動産・物品賃貸</option>
+                      <option value="L">L: 学術研究・専門サービス</option>
+                      <option value="R">R: サービス業</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-promo">執行促進連絡</label>
+                    <input class="field-input" id="f-promo" type="text" placeholder="例: 11月25日">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 2: Financial Summary & Auto-Calculation -->
+              <div class="form-section">
+                <h4 class="form-section-title">2. 経費構成・自動計算サマリー</h4>
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-prev-bal">前年度末残高</label>
+                    <input class="field-input num-mono" id="f-prev-bal" type="number" oninput="recalcFormTotals()">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-indirect-mode">間接経費計算ルール</label>
+                    <select class="field-select" id="f-indirect-mode" onchange="recalcFormTotals()">
+                      <option value="auto10">共同研究 (間接10%自動)</option>
+                      <option value="auto30">受託研究 (間接30%自動)</option>
+                      <option value="auto0">助成金等 (間接0%)</option>
+                      <option value="manual">直接・間接を手動入力</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-expected">受領予定額</label>
+                    <input class="field-input num-mono" id="f-expected" type="number">
+                  </div>
+                </div>
+
+                <div class="form-grid-3">
+                  <div class="field">
+                    <label class="field-label" for="f-direct">直接経費</label>
+                    <input class="field-input num-mono" id="f-direct" type="number" oninput="recalcFormTotals(true)">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-indirect">間接経費</label>
+                    <input class="field-input num-mono" id="f-indirect" type="number" oninput="recalcFormTotals(true)">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="f-limit">限度額</label>
+                    <input class="field-input num-mono" id="f-limit" type="number" oninput="recalcFormTotals()">
+                  </div>
+                </div>
+
+                <div class="calc-summary-box">
+                  <div>
+                    <span class="label-mono">受入合計</span>
+                    <div class="num-mono" style="font-size:1.0625rem;font-weight:600;text-align:left;" id="calc-receipt-sum">¥0</div>
+                  </div>
+                  <div>
+                    <span class="label-mono">使用額累計</span>
+                    <div class="num-mono" style="font-size:1.0625rem;font-weight:600;text-align:left;" id="calc-exp-sum">¥0</div>
+                  </div>
+                  <div>
+                    <span class="label-mono">現在残高</span>
+                    <div class="num-mono" style="font-size:1.0625rem;font-weight:600;text-align:left;" id="calc-curr-bal">¥0</div>
+                  </div>
+                  <div>
+                    <span class="label-mono">限度額残高</span>
+                    <div class="num-mono" style="font-size:1.0625rem;font-weight:600;text-align:left;" id="calc-limit-bal">¥0</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section 3: Monthly Receipts -->
+              <div class="form-section">
+                <h4 class="form-section-title">3. 月次入金明細（4月〜3月・未収）</h4>
+                <div class="monthly-grid" id="monthly-receipts-grid"></div>
+              </div>
+
+              <!-- Section 4: Monthly Expenditures -->
+              <div class="form-section">
+                <h4 class="form-section-title">4. 月次使用額明細（4月〜3月）</h4>
+                <div class="monthly-grid" id="monthly-expenditures-grid"></div>
+              </div>
+
+              <!-- Form Actions -->
+              <div class="form-section" style="flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+                <div style="display:flex;flex-wrap:wrap;gap:var(--space-sm);">
+                  <button type="submit" class="btn btn-primary btn-compact" id="btn-save-record">
+                    <i data-lucide="save" style="width:15px;height:15px;" aria-hidden="true"></i>
+                    SharePointへ保存・ロック解除
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-compact" onclick="cancelEdit()">
+                    閉じる（ロック解放）
+                  </button>
+                </div>
+                <button type="button" class="btn btn-danger btn-compact" id="btn-delete-record" onclick="deleteCurrentRecord(this)">
+                  削除
+                </button>
+              </div>
+            </form>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2: MONTHLY ANALYTICS CHARTS
+           ===================================================== -->
+      <section id="tab-panel-charts" class="hidden" aria-label="月次入出金および執行分析">
+        <div class="chart-grid">
+          <div class="chart-box">
+            <h3 style="margin:0 0 var(--space-xs);font-size:1rem;font-weight:600;">月次入金額 vs 使用額・累積残高推移</h3>
+            <span class="label-mono" style="margin-bottom:var(--space-md);">単位: 円（4月〜3月・年度合計ベース）</span>
+            <div style="min-height: 320px; position: relative;">
+              <canvas id="chart-monthly"></canvas>
+            </div>
+          </div>
+          <div class="chart-box">
+            <h3 style="margin:0 0 var(--space-xs);font-size:1rem;font-weight:600;">種別・研究規模別 受入構成</h3>
+            <span class="label-mono" style="margin-bottom:var(--space-md);">直接経費 vs 間接経費（単位: 千円）</span>
+            <div style="min-height: 320px; position: relative;">
+              <canvas id="chart-category"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3: OFFICIAL SUMMARY TABLES (MEXT & CABINET OFFICE)
+           ===================================================== -->
+      <section id="tab-panel-summary" class="hidden" aria-label="文科省および内閣府向け自動集計表">
+        <div class="notice-strip is-success" style="margin-bottom: var(--space-md);">
+          <div>
+            <strong>集計ルール：</strong> 現在選択中の年度（<span id="summary-fy-name"></span>）のレコードから文部科学省・内閣府向け回答フォーマット（単位：千円）をリアルタイムに自動集計しています。
+          </div>
+          <button type="button" class="btn btn-primary btn-compact" onclick="exportCSV()">
+            <i data-lucide="download" style="width:15px;height:15px;" aria-hidden="true"></i>
+            CSV形式で一括出力（KAIT_Kyoken_YYYY.csv）
+          </button>
+        </div>
+
+        <div class="summary-grid">
+          <!-- MEXT Table -->
+          <div class="layer">
+            <h3 style="margin:0 0 var(--space-xs);font-size:1rem;font-weight:600;">文科省向け回答集計（単位：千円）</h3>
+            <span class="label-mono" style="margin-bottom:var(--space-sm);">※中堅企業（区分5）は大企業に含めて集計</span>
+            <div class="table-wrap" style="background:var(--background);">
+              <table class="sp-table" id="mext-summary-table">
+                <thead>
+                  <tr>
+                    <th>区分</th>
+                    <th class="num-mono">件数</th>
+                    <th class="num-mono">直接経費</th>
+                    <th class="num-mono">間接経費</th>
+                    <th class="num-mono">合計</th>
+                  </tr>
+                </thead>
+                <tbody id="mext-summary-tbody"></tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:var(--space-md) 0 var(--space-xs);font-size:0.875rem;font-weight:600;">企業のみ 金額規模別内訳（単位：千円）</h4>
+            <div class="table-wrap" style="background:var(--background);">
+              <table class="sp-table">
+                <thead>
+                  <tr>
+                    <th>金額区分</th>
+                    <th class="num-mono">件数</th>
+                    <th class="num-mono">金額合計</th>
+                  </tr>
+                </thead>
+                <tbody id="mext-tier-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Cabinet Office Table -->
+          <div class="layer">
+            <h3 style="margin:0 0 var(--space-xs);font-size:1rem;font-weight:600;">内閣府向け回答集計（単位：千円）</h3>
+            <span class="label-mono" style="margin-bottom:var(--space-sm);">※大企業・中堅企業・中小企業を分離集計</span>
+            <div class="table-wrap" style="background:var(--background);">
+              <table class="sp-table">
+                <thead>
+                  <tr>
+                    <th>区分</th>
+                    <th class="num-mono">件数</th>
+                    <th class="num-mono">直接経費</th>
+                    <th class="num-mono">間接経費</th>
+                    <th class="num-mono">合計</th>
+                  </tr>
+                </thead>
+                <tbody id="cao-summary-tbody"></tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:var(--space-md) 0 var(--space-xs);font-size:0.875rem;font-weight:600;">業種別区分集計（企業のみ・単位：千円）</h4>
+            <div class="table-wrap" style="background:var(--background);">
+              <table class="sp-table">
+                <thead>
+                  <tr>
+                    <th>業種区分</th>
+                    <th class="num-mono">件数</th>
+                    <th class="num-mono">受入合計</th>
+                  </tr>
+                </thead>
+                <tbody id="cao-sector-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite">
+    <i data-lucide="info" style="width:16px;height:16px;color:var(--primary);" aria-hidden="true"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA & CONSTANTS (Grounded in 2026年度研究費入力・まとめ表.csv & WEBアプリ.txt)
+       ========================================================================= */
+    const MONTHS = [`4月`, `5月`, `6月`, `7月`, `8月`, `9月`, `10月`, `11月`, `12月`, `1月`, `2月`, `3月`];
+    const SCALE_LABELS = { '1': `大企業`, '5': `中堅企業`, '0': `中小企業`, '9': `公共` };
+    const LOC_LABELS = { '1': `県内`, '0': `県外` };
+    const SECTORS = [`E`, `G`, `K`, `L`, `R`];
+
+    const SEED_RECORDS_2026 = [
+      {
+        id: `rec_ex1`,
+        no: `例1`,
+        businessCode: `12811213`,
+        category: `共同研究`,
+        company: `株式会社ABC`,
+        scaleCode: `5`,
+        locationCode: `1`,
+        title: `AAAAを支援するためのVR技術を用いたコンテンツの開発`,
+        researcherCode: `11116`,
+        researcherName: `研究　花子`,
+        period: `R6.7.1～R7.2.28`,
+        prevBalance: 0,
+        contractType: `1`,
+        receipts: [0, 0, 0, 0, 0, 500000, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto10`,
+        directCost: 454545,
+        indirectCost: 45455,
+        expenditures: [0, 0, 0, 0, 0, 0, 0, 150000, 0, 0, 300000, 0],
+        sector: `E`,
+        limitAmount: 454545,
+        department: `F科`,
+        expectedReceipt: 500000,
+        promotionDate: ``,
+        version: 1,
+        updatedBy: `初期取込`,
+        updatedAt: `2026-04-01 09:00`
+      },
+      {
+        id: `rec_ex2`,
+        no: `例2`,
+        businessCode: `10110113`,
+        category: `共同研究`,
+        company: `XYZ株式会社`,
+        scaleCode: `1`,
+        locationCode: `0`,
+        title: `航空機を計測する超高感度カメラシステム開発`,
+        researcherCode: `11136`,
+        researcherName: `山田　太郎`,
+        period: `R4.5.1～R7.4.30`,
+        prevBalance: 55555,
+        contractType: `0`,
+        receipts: [0, 0, 0, 0, 1000000, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto10`,
+        directCost: 909091,
+        indirectCost: 90909,
+        expenditures: [0, 0, 0, 0, 0, 0, 556000, 0, 444000, 0, 0, 0],
+        sector: `E`,
+        limitAmount: 909091,
+        department: `G科`,
+        expectedReceipt: 1035354,
+        promotionDate: ``,
+        version: 2,
+        updatedBy: `初期取込`,
+        updatedAt: `2026-04-02 11:20`
+      },
+      {
+        id: `rec_ex3`,
+        no: `例3`,
+        businessCode: `10110412`,
+        category: `受託研究`,
+        company: `国立研究開発法人科学技術振興機構`,
+        scaleCode: `9`,
+        locationCode: `0`,
+        title: `地球温暖化対策に資するBBB機器との接続性に関する研究`,
+        researcherCode: `10845`,
+        researcherName: `神奈川　大子`,
+        period: `R6.11.1～R7.10.31`,
+        prevBalance: 0,
+        contractType: `1`,
+        receipts: [0, 65000000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto30`,
+        directCost: 50000000,
+        indirectCost: 15000000,
+        expenditures: [0, 0, 0, 0, 0, 20000000, 0, 15000000, 0, 0, 15000000, 0],
+        sector: ``,
+        limitAmount: 50000000,
+        department: `J科`,
+        expectedReceipt: 65000000,
+        promotionDate: ``,
+        version: 1,
+        updatedBy: `初期取込`,
+        updatedAt: `2026-05-15 14:10`
+      },
+      {
+        id: `rec_ex4`,
+        no: `例4`,
+        businessCode: `10110511`,
+        category: `受託研究`,
+        company: `国土交通省`,
+        scaleCode: `9`,
+        locationCode: `0`,
+        title: `XXXに強化手法に関する研究`,
+        researcherCode: `10845`,
+        researcherName: `日本　一郎`,
+        period: `R7.11.1～R8.10.31`,
+        prevBalance: 0,
+        contractType: `1`,
+        receipts: [0, 0, 13000000, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto30`,
+        directCost: 10000000,
+        indirectCost: 3000000,
+        expenditures: [0, 0, 0, 0, 0, 0, 0, 1500000, 0, 3750000, 4750000, 0],
+        sector: ``,
+        limitAmount: 10000000,
+        department: `G科`,
+        expectedReceipt: 13000000,
+        promotionDate: ``,
+        version: 1,
+        updatedBy: `初期取込`,
+        updatedAt: `2026-06-10 16:05`
+      },
+      {
+        id: `rec_ex5`,
+        no: `例5`,
+        businessCode: `10111312`,
+        category: `助成金・補助金`,
+        company: `KAIT財団`,
+        scaleCode: `9`,
+        locationCode: `0`,
+        title: `細胞増殖機能を有するZZZ装置の省エネルギー化に関する研究`,
+        researcherCode: `10806`,
+        researcherName: `本物　ジュン`,
+        period: `R7.4.1～R8.3.31`,
+        prevBalance: 0,
+        contractType: `1`,
+        receipts: [0, 0, 750000, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto0`,
+        directCost: 750000,
+        indirectCost: 0,
+        expenditures: [0, 0, 0, 0, 0, 0, 0, 150000, 600000, 0, 0, 0],
+        sector: ``,
+        limitAmount: 750000,
+        department: `X科`,
+        expectedReceipt: 750000,
+        promotionDate: `11月25日`,
+        version: 2,
+        updatedBy: `担当者B（研究支援課）`,
+        updatedAt: `2026-12-17 09:58`
+      }
+    ];
+
+    const SEED_RECORDS_2025 = [
+      {
+        id: `rec_2025_1`,
+        no: `1`,
+        businessCode: `10110113`,
+        category: `共同研究`,
+        company: `XYZ株式会社`,
+        scaleCode: `1`,
+        locationCode: `0`,
+        title: `航空機を計測する超高感度カメラシステム開発（前年度分）`,
+        researcherCode: `11136`,
+        researcherName: `山田　太郎`,
+        period: `R4.5.1～R7.4.30`,
+        prevBalance: 0,
+        contractType: `0`,
+        receipts: [0, 0, 0, 0, 800000, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto10`,
+        directCost: 727273,
+        indirectCost: 72727,
+        expenditures: [0, 0, 120000, 0, 0, 350000, 0, 0, 201718, 0, 0, 0],
+        sector: `E`,
+        limitAmount: 727273,
+        department: `G科`,
+        expectedReceipt: 800000,
+        promotionDate: `12月10日`,
+        version: 5,
+        updatedBy: `年度確定処理`,
+        updatedAt: `2026-03-31 17:30`
+      }
+    ];
+
+    function createDefaultState() {
+      return {
+        auth: {
+          isConfigured: false,
+          customId: ``,
+          customPassword: ``,
+          displayName: ``,
+          isLoggedIn: false
+        },
+        activeFiscalYear: `2026`,
+        fiscalYears: {
+          '2025': {
+            fileName: `KAIT_Kyoken_2025`,
+            label: `2025年度（令和7年度実績）`,
+            version: 14,
+            lastSyncedAt: `2026-03-31 17:42`,
+            records: JSON.parse(JSON.stringify(SEED_RECORDS_2025))
+          },
+          '2026': {
+            fileName: `KAIT_Kyoken_2026`,
+            label: `2026年度（令和8年度）`,
+            version: 4,
+            lastSyncedAt: `2026-12-17 10:15`,
+            records: JSON.parse(JSON.stringify(SEED_RECORDS_2026))
+          }
+        },
+        locks: {
+          rec_ex5: {
+            userId: `user_b`,
+            userName: `担当者B（研究支援課）`,
+            businessCode: `10111312`,
+            since: `10:12`,
+            isOtherUser: true
+          }
+        },
+        logs: [
+          { time: `10:15`, user: `担当者B（研究支援課）`, action: `業務コード #10111312 の編集ロックを取得（SharePoint リスト）` },
+          { time: `09:42`, user: `システム自動同期`, action: `KAIT_Kyoken_2026.csv を OneDrive 共有フォルダへ保存 (v4)` }
+        ]
+      };
+    }
+
+    let appState = createDefaultState();
+    let selectedRecordId = null;
+    let isCreatingNew = false;
+    let inlineEditMode = false;
+    let activeTab = `list`;
+    let monthlyChart = null;
+    let categoryChart = null;
+    let toastTimer = null;
+
+    /* =========================================================================
+       PERSISTENCE & INIT
+       ========================================================================= */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.fiscalYears) {
+            appState = saved;
+          }
+        }
+      } catch (e) {
+        // Fallback to default state cleanly
+      }
+
+      buildMonthlyInputs();
+      renderAuthScreen();
+
+      if (appState.auth && appState.auth.isLoggedIn) {
+        showMainWorkspace();
+      } else {
+        showAuthScreen();
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore transient write errors
+      }
+    }
+
+    /* =========================================================================
+       AUTHENTICATION FLOW (Initial 'KAIT' -> Custom Credentials)
+       ========================================================================= */
+    function renderAuthScreen() {
+      const hint = document.getElementById(`auth-status-hint`);
+      const idInput = document.getElementById(`login-id`);
+      const pwInput = document.getElementById(`login-password`);
+      const resetBtn = document.getElementById(`btn-reset-auth`);
+      if (!hint || !idInput || !pwInput) return;
+
+      if (appState.auth.isConfigured) {
+        hint.textContent = `登録済みのユーザーID（${appState.auth.customId}）とパスワードでログインしてください。`;
+        idInput.value = appState.auth.customId;
+        pwInput.value = ``;
+        if (resetBtn) resetBtn.classList.remove(`hidden`);
+      } else {
+        hint.textContent = `初回アクセス時は初期ID「KAIT」、初期パスワード「KAIT」を入力してください。`;
+        idInput.value = `KAIT`;
+        pwInput.value = `KAIT`;
+        if (resetBtn) resetBtn.classList.add(`hidden`);
+      }
+    }
+
+    function showAuthScreen() {
+      const authEl = document.getElementById(`auth-screen`);
+      const appEl = document.getElementById(`app-shell`);
+      if (authEl) authEl.classList.remove(`hidden`);
+      if (appEl) appEl.classList.add(`hidden`);
+      renderAuthScreen();
+    }
+
+    function showMainWorkspace() {
+      const authEl = document.getElementById(`auth-screen`);
+      const appEl = document.getElementById(`app-shell`);
+      if (authEl) authEl.classList.add(`hidden`);
+      if (appEl) appEl.classList.remove(`hidden`);
+
+      const userLabel = document.getElementById(`current-user-label`);
+      if (userLabel) {
+        userLabel.textContent = appState.auth.displayName || appState.auth.customId || `KAIT 担当者`;
+      }
+      renderAll();
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const idEl = document.getElementById(`login-id`);
+      const pwEl = document.getElementById(`login-password`);
+      const errBox = document.getElementById(`auth-login-error`);
+      const errText = document.getElementById(`auth-login-error-text`);
+      if (!idEl || !pwEl || !errBox || !errText) return;
+
+      const uid = idEl.value.trim();
+      const pw = pwEl.value.trim();
+      errBox.classList.add(`hidden`);
+
+      if (!appState.auth.isConfigured) {
+        if (uid === `KAIT` && pw === `KAIT`) {
+          const loginStep = document.getElementById(`auth-step-login`);
+          const setupStep = document.getElementById(`auth-step-setup`);
+          if (loginStep) loginStep.classList.add(`hidden`);
+          if (setupStep) setupStep.classList.remove(`hidden`);
+          return;
+        }
+        errText.textContent = `初回アクセス時は、初期ID「KAIT」および初期パスワード「KAIT」を入力してください。`;
+        errBox.classList.remove(`hidden`);
+        return;
+      }
+
+      if (uid === appState.auth.customId && pw === appState.auth.customPassword) {
+        appState.auth.isLoggedIn = true;
+        addActivityLog(appState.auth.displayName, `システムへログインしました`);
+        persistState();
+        showMainWorkspace();
+        return;
+      }
+
+      errText.textContent = `ユーザーIDまたはパスワードが一致しません。設定済みのID「${appState.auth.customId}」をご確認ください。`;
+      errBox.classList.remove(`hidden`);
+    }
+
+    function handleSetupSubmit(event) {
+      event.preventDefault();
+      const idEl = document.getElementById(`setup-id`);
+      const nameEl = document.getElementById(`setup-name`);
+      const pw1El = document.getElementById(`setup-password`);
+      const pw2El = document.getElementById(`setup-password-confirm`);
+      const errBox = document.getElementById(`auth-setup-error`);
+      const errText = document.getElementById(`auth-setup-error-text`);
+      if (!idEl || !nameEl || !pw1El || !pw2El || !errBox || !errText) return;
+
+      const newId = idEl.value.trim();
+      const newName = nameEl.value.trim();
+      const pw1 = pw1El.value;
+      const pw2 = pw2El.value;
+      errBox.classList.add(`hidden`);
+
+      if (newId.length < 2 || newId === `KAIT`) {
+        errText.textContent = `初期ID「KAIT」以外の任意のユーザーID（2文字以上）を設定してください。`;
+        errBox.classList.remove(`hidden`);
+        return;
+      }
+      if (pw1.length < 4) {
+        errText.textContent = `パスワードは4文字以上で設定してください。`;
+        errBox.classList.remove(`hidden`);
+        return;
+      }
+      if (pw1 !== pw2) {
+        errText.textContent = `確認用パスワードが一致しません。同じパスワードを再入力してください。`;
+        errBox.classList.remove(`hidden`);
+        return;
+      }
+
+      appState.auth = {
+        isConfigured: true,
+        customId: newId,
+        customPassword: pw1,
+        displayName: newName || newId,
+        isLoggedIn: true
+      };
+      addActivityLog(appState.auth.displayName, `初回ID・パスワード設定を完了しログインしました`);
+      persistState();
+
+      const loginStep = document.getElementById(`auth-step-login`);
+      const setupStep = document.getElementById(`auth-step-setup`);
+      if (loginStep) loginStep.classList.remove(`hidden`);
+      if (setupStep) setupStep.classList.add(`hidden`);
+      showMainWorkspace();
+    }
+
+    function cancelFirstSetup() {
+      const loginStep = document.getElementById(`auth-step-login`);
+      const setupStep = document.getElementById(`auth-step-setup`);
+      if (loginStep) loginStep.classList.remove(`hidden`);
+      if (setupStep) setupStep.classList.add(`hidden`);
+    }
+
+    function handleResetCredentials(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと初期設定(KAIT)に戻します`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `初期設定（KAIT）へ戻す`;
+      appState.auth = {
+        isConfigured: false,
+        customId: ``,
+        customPassword: ``,
+        displayName: ``,
+        isLoggedIn: false
+      };
+      persistState();
+      renderAuthScreen();
+      showToast(`認証情報を初期状態（KAIT）にリセットしました`);
+    }
+
+    function handleLogout() {
+      releaseMyLocks();
+      appState.auth.isLoggedIn = false;
+      persistState();
+      showAuthScreen();
+    }
+
+    /* =========================================================================
+       CALCULATIONS & HELPERS
+       ========================================================================= */
+    function sumArray(arr) {
+      return (arr || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+    }
+
+    function getReceiptTotal(rec) {
+      return sumArray(rec.receipts) + (Number(rec.uncollectedMarch) || 0);
+    }
+
+    function getExpenditureTotal(rec) {
+      return sumArray(rec.expenditures);
+    }
+
+    function getCurrentBalance(rec) {
+      return (Number(rec.prevBalance) || 0) + (Number(rec.directCost) || 0) - getExpenditureTotal(rec);
+    }
+
+    function getLimitBalance(rec) {
+      return (Number(rec.prevBalance) || 0) + (Number(rec.limitAmount) || 0) - getExpenditureTotal(rec);
+    }
+
+    function formatYen(num) {
+      const n = Math.round(Number(num) || 0);
+      if (n < 0) return `(¥${Math.abs(n).toLocaleString(`ja-JP`)})`;
+      return `¥${n.toLocaleString(`ja-JP`)}`;
+    }
+
+    function formatNum(num) {
+      const n = Math.round(Number(num) || 0);
+      if (n < 0) return `(${Math.abs(n).toLocaleString(`ja-JP`)})`;
+      return n.toLocaleString(`ja-JP`);
+    }
+
+    function getNowTimeStr() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, `0`);
+      const mm = String(d.getMinutes()).padStart(2, `0`);
+      return `${hh}:${mm}`;
+    }
+
+    function getNowDateTimeStr() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, `0`);
+      const da = String(d.getDate()).padStart(2, `0`);
+      return `${yyyy}-${mo}-${da} ${getNowTimeStr()}`;
+    }
+
+    function getActiveFYObj() {
+      return appState.fiscalYears[appState.activeFiscalYear];
+    }
+
+    function addActivityLog(user, action) {
+      appState.logs.unshift({
+        time: getNowTimeStr(),
+        user: user || `担当者`,
+        action
+      });
+      if (appState.logs.length > 12) appState.logs.length = 12;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById(`toast-banner`);
+      const text = document.getElementById(`toast-text`);
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove(`hidden`);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add(`hidden`);
+      }, 3600);
+    }
+
+    /* =========================================================================
+       FISCAL YEAR & FILE MANAGEMENT (KAIT_Kyoken_YYYY)
+       ========================================================================= */
+    function renderFiscalYearHeader() {
+      const fyObj = getActiveFYObj();
+      const select = document.getElementById(`fiscal-year-select`);
+      if (select) {
+        select.innerHTML = Object.keys(appState.fiscalYears)
+          .sort()
+          .map((yr) => {
+            const item = appState.fiscalYears[yr];
+            const sel = yr === appState.activeFiscalYear ? ` selected` : ``;
+            return `<option value="${yr}"${sel}>${item.label} [${item.fileName}]</option>`;
+          })
+          .join(``);
+      }
+
+      const fnEl = document.getElementById(`header-filename-display`);
+      if (fnEl) fnEl.textContent = `${fyObj.fileName}.csv`;
+
+      const titleEl = document.getElementById(`header-fy-title`);
+      if (titleEl) titleEl.textContent = `${appState.activeFiscalYear}年度`;
+
+      const spVerEl = document.getElementById(`sp-version-info`);
+      if (spVerEl) spVerEl.textContent = `LIST v${fyObj.version} · 最終同期: ${fyObj.lastSyncedAt}`;
+
+      const sumFyEl = document.getElementById(`summary-fy-name`);
+      if (sumFyEl) sumFyEl.textContent = `${fyObj.label} / ${fyObj.fileName}`;
+    }
+
+    function switchFiscalYear(yr) {
+      if (!appState.fiscalYears[yr]) return;
+      releaseMyLocks();
+      selectedRecordId = null;
+      isCreatingNew = false;
+      appState.activeFiscalYear = yr;
+      addActivityLog(appState.auth.displayName, `年度ファイル ${appState.fiscalYears[yr].fileName} を呼び出しました`);
+      persistState();
+      renderAll();
+      showToast(`${appState.fiscalYears[yr].fileName} を読み込みました`);
+    }
+
+    function toggleNewYearPanel(force) {
+      const panel = document.getElementById(`new-year-panel`);
+      if (!panel) return;
+      if (typeof force === `boolean`) {
+        panel.classList.toggle(`hidden`, !force);
+      } else {
+        panel.classList.toggle(`hidden`);
+      }
+    }
+
+    function createNewFiscalYear() {
+      const yrEl = document.getElementById(`new-fy-year`);
+      const lblEl = document.getElementById(`new-fy-label`);
+      const modeEl = document.getElementById(`new-fy-carryover`);
+      if (!yrEl || !lblEl || !modeEl) return;
+
+      const yr = String(yrEl.value).trim();
+      if (!/^\d{4}$/.test(yr)) {
+        showToast(`年度は4桁の西暦（例: 2027）で入力してください`);
+        return;
+      }
+      if (appState.fiscalYears[yr]) {
+        showToast(`${yr}年度（KAIT_Kyoken_${yr}）は既に存在します`);
+        return;
+      }
+
+      const currentRecords = getActiveFYObj().records;
+      let nextRecords = [];
+      if (modeEl.value === `carry`) {
+        nextRecords = currentRecords.map((r, idx) => {
+          const bal = getCurrentBalance(r);
+          return {
+            ...JSON.parse(JSON.stringify(r)),
+            id: `rec_${yr}_${idx + 1}_${Date.now()}`,
+            prevBalance: bal,
+            contractType: `0`,
+            receipts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            uncollectedMarch: 0,
+            directCost: 0,
+            indirectCost: 0,
+            expenditures: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            limitAmount: bal,
+            version: 1,
+            updatedBy: appState.auth.displayName || `担当者`,
+            updatedAt: getNowDateTimeStr()
+          };
+        });
+      }
+
+      const fileName = `KAIT_Kyoken_${yr}`;
+      appState.fiscalYears[yr] = {
+        fileName,
+        label: lblEl.value.trim() || `${yr}年度`,
+        version: 1,
+        lastSyncedAt: getNowDateTimeStr(),
+        records: nextRecords
+      };
+      appState.activeFiscalYear = yr;
+      selectedRecordId = null;
+      toggleNewYearPanel(false);
+      addActivityLog(appState.auth.displayName, `新規年度ファイル ${fileName} を作成しました（${nextRecords.length}件）`);
+      persistState();
+      renderAll();
+      showToast(`${fileName} を作成・同期しました`);
+    }
+
+    /* =========================================================================
+       CONCURRENCY & SHAREPOINT ITEM LOCKING
+       ========================================================================= */
+    function releaseMyLocks() {
+      const myId = appState.auth.customId || `me`;
+      Object.keys(appState.locks).forEach((recId) => {
+        const lock = appState.locks[recId];
+        if (lock && !lock.isOtherUser && lock.userId === myId) {
+          delete appState.locks[recId];
+        }
+      });
+    }
+
+    function acquireLock(rec) {
+      const existing = appState.locks[rec.id];
+      if (existing && existing.isOtherUser) {
+        return false;
+      }
+      releaseMyLocks();
+      appState.locks[rec.id] = {
+        userId: appState.auth.customId || `me`,
+        userName: appState.auth.displayName || `現在の担当者`,
+        businessCode: rec.businessCode,
+        since: getNowTimeStr(),
+        isOtherUser: false
+      };
+      return true;
+    }
+
+    function forceAcquireLock() {
+      if (!selectedRecordId) return;
+      const rec = getActiveFYObj().records.find((r) => r.id === selectedRecordId);
+      if (!rec) return;
+      const prevLock = appState.locks[rec.id];
+      delete appState.locks[rec.id];
+      acquireLock(rec);
+      addActivityLog(appState.auth.displayName, `業務コード #${rec.businessCode} の排他ロックを ${prevLock ? prevLock.userName : `他者`} から引き継ぎました`);
+      persistState();
+      renderAll();
+      openRecordForm(rec.id);
+      showToast(`業務コード #${rec.businessCode} の編集ロックを取得しました`);
+    }
+
+    function simulateConcurrentEdit() {
+      const recs = getActiveFYObj().records;
+      if (recs.length === 0) return;
+      const target = recs.find((r) => !(appState.locks[r.id] && appState.locks[r.id].isOtherUser)) || recs[0];
+      appState.locks[target.id] = {
+        userId: `user_b`,
+        userName: `担当者B（研究支援課）`,
+        businessCode: target.businessCode,
+        since: getNowTimeStr(),
+        isOtherUser: true
+      };
+      addActivityLog(`担当者B（研究支援課）`, `業務コード #${target.businessCode} (${target.company}) を同時編集のためロックしました`);
+      persistState();
+      renderAll();
+      if (selectedRecordId === target.id) {
+        openRecordForm(target.id);
+      }
+      showToast(`同時編集検知：担当者Bが #${target.businessCode} をロックしました`);
+    }
+
+    function syncFromSharePoint() {
+      const fy = getActiveFYObj();
+      fy.lastSyncedAt = getNowDateTimeStr();
+      addActivityLog(appState.auth.displayName, `SharePoint リスト（${fy.fileName}）と手動同期を実行しました`);
+      persistState();
+      renderAll();
+      showToast(`SharePoint リスト（v${fy.version}）と同期しました`);
+    }
+
+    function renderConcurrencyBanner() {
+      const summaryEl = document.getElementById(`active-locks-summary`);
+      const bannerEl = document.getElementById(`concurrency-banner`);
+      if (!summaryEl || !bannerEl) return;
+
+      const lockKeys = Object.keys(appState.locks);
+      if (lockKeys.length === 0) {
+        summaryEl.textContent = `現在、他ユーザーによる排他ロックはありません。すべてのレコードが編集可能です。`;
+        bannerEl.classList.remove(`is-warning`);
+        return;
+      }
+
+      const items = lockKeys.map((k) => {
+        const l = appState.locks[k];
+        return `${l.userName} が業務コード #${l.businessCode} を編集中（${l.since}〜）`;
+      });
+      summaryEl.textContent = items.join(` ／ `);
+      const hasOtherLock = lockKeys.some((k) => appState.locks[k].isOtherUser);
+      bannerEl.classList.toggle(`is-warning`, hasOtherLock);
+    }
+
+    /* =========================================================================
+       KPI, TABLE & LOG RENDERING
+       ========================================================================= */
+    function renderKPIs() {
+      const recs = getActiveFYObj().records;
+      let receiptSum = 0;
+      let directSum = 0;
+      let indirectSum = 0;
+      let expSum = 0;
+      let balSum = 0;
+      let prevSum = 0;
+      let negCount = 0;
+      let kyodo = 0;
+      let jutaku = 0;
+      let other = 0;
+
+      recs.forEach((r) => {
+        receiptSum += getReceiptTotal(r);
+        directSum += Number(r.directCost) || 0;
+        indirectSum += Number(r.indirectCost) || 0;
+        expSum += getExpenditureTotal(r);
+        prevSum += Number(r.prevBalance) || 0;
+        const b = getCurrentBalance(r);
+        balSum += b;
+        if (b < 0) negCount += 1;
+        if (r.category === `共同研究`) kyodo += 1;
+        else if (r.category === `受託研究`) jutaku += 1;
+        else other += 1;
+      });
+
+      const budgetAvail = prevSum + directSum;
+      const execRate = budgetAvail > 0 ? ((expSum / budgetAvail) * 100).toFixed(1) : `0.0`;
+
+      const kpiRec = document.getElementById(`kpi-receipt-total`);
+      const kpiRecSub = document.getElementById(`kpi-receipt-breakdown`);
+      const kpiExp = document.getElementById(`kpi-exp-total`);
+      const kpiExpRate = document.getElementById(`kpi-exp-rate`);
+      const kpiBal = document.getElementById(`kpi-balance-total`);
+      const kpiBalAlert = document.getElementById(`kpi-balance-alert`);
+      const kpiCnt = document.getElementById(`kpi-record-count`);
+      const kpiCntSub = document.getElementById(`kpi-record-breakdown`);
+
+      if (kpiRec) kpiRec.textContent = formatYen(receiptSum);
+      if (kpiRecSub) kpiRecSub.textContent = `直接 ${formatYen(directSum)} ／ 間接 ${formatYen(indirectSum)}`;
+      if (kpiExp) kpiExp.textContent = formatYen(expSum);
+      if (kpiExpRate) kpiExpRate.textContent = `全体執行率 ${execRate}%（対 直接経費＋繰越 ${formatYen(budgetAvail)}）`;
+      if (kpiBal) {
+        kpiBal.textContent = formatYen(balSum);
+        kpiBal.classList.toggle(`neg-val`, balSum < 0);
+      }
+      if (kpiBalAlert) kpiBalAlert.textContent = `超過・マイナス課題: ${negCount}件`;
+      if (kpiCnt) kpiCnt.textContent = `${recs.length}件`;
+      if (kpiCntSub) kpiCntSub.textContent = `共同 ${kyodo} ／ 受託 ${jutaku} ／ 助成・他 ${other}`;
+    }
+
+    function getFilteredRecords() {
+      const recs = getActiveFYObj().records;
+      const q = (document.getElementById(`search-query`)?.value || ``).trim().toLowerCase();
+      const cat = document.getElementById(`filter-category`)?.value || `ALL`;
+      const scale = document.getElementById(`filter-scale`)?.value || `ALL`;
+      const status = document.getElementById(`filter-status`)?.value || `ALL`;
+
+      return recs.filter((r) => {
+        if (q) {
+          const hay = `${r.no} ${r.businessCode} ${r.company} ${r.title} ${r.researcherName} ${r.department}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        if (cat !== `ALL` && r.category !== cat) return false;
+        if (scale !== `ALL` && String(r.scaleCode) !== scale) return false;
+        if (status === `NEW` && String(r.contractType) !== `1`) return false;
+        if (status === `CONT` && String(r.contractType) !== `0`) return false;
+        if (status === `ALERT` && getCurrentBalance(r) >= 0 && !r.promotionDate) return false;
+        if (status === `LOCKED` && !appState.locks[r.id]) return false;
+        return true;
+      });
+    }
+
+    function toggleInlineMode() {
+      inlineEditMode = !inlineEditMode;
+      const lbl = document.getElementById(`inline-mode-label`);
+      if (lbl) lbl.textContent = `インライン編集: ${inlineEditMode ? `ON` : `OFF`}`;
+      renderTable();
+      showToast(inlineEditMode ? `テーブル内での直接編集（受領予定額・連絡日）を有効にしました` : `インライン編集を終了しました`);
+    }
+
+    function handleInlineUpdate(recId, field, value, event) {
+      if (event) event.stopPropagation();
+      const fy = getActiveFYObj();
+      const rec = fy.records.find((r) => r.id === recId);
+      if (!rec) return;
+      if (appState.locks[recId] && appState.locks[recId].isOtherUser) {
+        showToast(`担当者Bが排他ロック中のためインライン変更できません`);
+        renderTable();
+        return;
+      }
+      if (field === `expectedReceipt`) {
+        rec.expectedReceipt = Number(value) || 0;
+      } else if (field === `promotionDate`) {
+        rec.promotionDate = value;
+      }
+      rec.version = (rec.version || 1) + 1;
+      rec.updatedBy = appState.auth.displayName || `担当者`;
+      rec.updatedAt = getNowDateTimeStr();
+      fy.version += 1;
+      fy.lastSyncedAt = getNowDateTimeStr();
+      addActivityLog(rec.updatedBy, `業務コード #${rec.businessCode} をインライン更新しました (v${rec.version})`);
+      persistState();
+      renderKPIs();
+      renderConcurrencyBanner();
+      renderActivityLogs();
+      if (selectedRecordId === recId) openRecordForm(recId);
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById(`records-tbody`);
+      const countLbl = document.getElementById(`table-count-label`);
+      if (!tbody) return;
+
+      const filtered = getFilteredRecords();
+      if (countLbl) countLbl.textContent = `表示件数: ${filtered.length}件 / 全${getActiveFYObj().records.length}件`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:var(--space-lg);color:var(--on-surface-variant);">条件に一致する研究費データがありません。「新規課題を追加」またはフィルタを解除してください。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => {
+        const lock = appState.locks[r.id];
+        const isSelected = r.id === selectedRecordId;
+        const isOtherLock = lock && lock.isOtherUser;
+        const recTotal = getReceiptTotal(r);
+        const expTotal = getExpenditureTotal(r);
+        const currBal = getCurrentBalance(r);
+
+        let statusTag = `<span class="tag tag-success">同期済</span>`;
+        if (isOtherLock) {
+          statusTag = `<span class="tag tag-warning">他者編集中</span>`;
+        } else if (lock) {
+          statusTag = `<span class="tag">ロック取得中</span>`;
+        }
+
+        const scaleBadge = SCALE_LABELS[r.scaleCode] || ``;
+        const locBadge = LOC_LABELS[r.locationCode] || ``;
+        const rowClass = `${isSelected ? `is-selected` : ``} ${isOtherLock ? `is-locked-other` : ``}`.trim();
+
+        const promoCell = inlineEditMode && !isOtherLock
+          ? `<input class="inline-input" style="text-align:left;min-width:80px;" type="text" value="${escapeHtml(r.promotionDate || ``)}" onclick="event.stopPropagation()" onchange="handleInlineUpdate('${r.id}', 'promotionDate', this.value, event)">`
+          : `<span class="label-mono">${escapeHtml(r.promotionDate || `-`)}</span>`;
+
+        const expectedSub = inlineEditMode && !isOtherLock
+          ? `<div style="margin-top:2px;"><input class="inline-input" type="number" value="${Number(r.expectedReceipt) || 0}" onclick="event.stopPropagation()" onchange="handleInlineUpdate('${r.id}', 'expectedReceipt', this.value, event)"></div>`
+          : ``;
+
+        return `
+          <tr class="${rowClass}" onclick="openRecordForm('${r.id}')">
+            <td>${statusTag}</td>
+            <td class="label-mono">${escapeHtml(r.no)}</td>
+            <td class="label-mono">${escapeHtml(r.businessCode)}</td>
+            <td><span class="tag tag-neutral">${escapeHtml(r.category)}</span></td>
+            <td>
+              <div style="font-weight:500;">${escapeHtml(r.company)}</div>
+              <div class="label-mono">${scaleBadge} · ${locBadge} · ${r.contractType === `1` ? `新規` : `継続`}</div>
+            </td>
+            <td><div class="cell-title" title="${escapeHtml(r.title)}">${escapeHtml(r.title)}</div></td>
+            <td>
+              <div>${escapeHtml(r.researcherName)}</div>
+              <div class="label-mono">${escapeHtml(r.department || `-`)}</div>
+            </td>
+            <td class="num-mono">
+              ${formatNum(recTotal)}
+              ${expectedSub}
+            </td>
+            <td class="num-mono">${formatNum(expTotal)}</td>
+            <td class="num-mono ${currBal < 0 ? `neg-val` : ``}">${formatNum(currBal)}</td>
+            <td>${promoCell}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderActivityLogs() {
+      const list = document.getElementById(`activity-log-list`);
+      if (!list) return;
+      list.innerHTML = appState.logs.slice(0, 6).map((item) => `
+        <li>
+          <span><strong>${escapeHtml(item.user)}</strong>：${escapeHtml(item.action)}</span>
+          <span class="label-mono">${escapeHtml(item.time)}</span>
+        </li>
+      `).join(``);
+    }
+
+    /* =========================================================================
+       POWER APPS DETAIL / EDIT FORM
+       ========================================================================= */
+    function buildMonthlyInputs() {
+      const recGrid = document.getElementById(`monthly-receipts-grid`);
+      const expGrid = document.getElementById(`monthly-expenditures-grid`);
+      if (recGrid) {
+        let html = MONTHS.map((m, i) => `
+          <div class="field">
+            <label class="field-label" for="f-rec-${i}">${m}入金</label>
+            <input class="field-input num-mono" id="f-rec-${i}" type="number" value="0" oninput="recalcFormTotals()">
+          </div>
+        `).join(``);
+        html += `
+          <div class="field">
+            <label class="field-label" for="f-rec-uncollected">3月未収</label>
+            <input class="field-input num-mono" id="f-rec-uncollected" type="number" value="0" oninput="recalcFormTotals()">
+          </div>
+        `;
+        recGrid.innerHTML = html;
+      }
+      if (expGrid) {
+        expGrid.innerHTML = MONTHS.map((m, i) => `
+          <div class="field">
+            <label class="field-label" for="f-exp-${i}">${m}使用額</label>
+            <input class="field-input num-mono" id="f-exp-${i}" type="number" value="0" oninput="recalcFormTotals()">
+          </div>
+        `).join(``);
+      }
+    }
+
+    function openRecordForm(recId) {
+      const rec = getActiveFYObj().records.find((r) => r.id === recId);
+      if (!rec) return;
+      isCreatingNew = false;
+      selectedRecordId = recId;
+
+      const existingLock = appState.locks[recId];
+      const isForeignLocked = existingLock && existingLock.isOtherUser;
+      if (!isForeignLocked) {
+        acquireLock(rec);
+        persistState();
+      }
+
+      populateForm(rec, isForeignLocked);
+      renderTable();
+      renderConcurrencyBanner();
+    }
+
+    function startNewRecord() {
+      releaseMyLocks();
+      isCreatingNew = true;
+      selectedRecordId = null;
+      const fyRecords = getActiveFYObj().records;
+      const nextNum = fyRecords.length + 1;
+
+      const blank = {
+        id: `rec_${Date.now()}`,
+        no: String(nextNum),
+        businessCode: ``,
+        category: `共同研究`,
+        company: ``,
+        scaleCode: `1`,
+        locationCode: `1`,
+        title: ``,
+        researcherCode: ``,
+        researcherName: ``,
+        period: `R8.4.1～R9.3.31`,
+        prevBalance: 0,
+        contractType: `1`,
+        receipts: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        uncollectedMarch: 0,
+        indirectMode: `auto10`,
+        directCost: 0,
+        indirectCost: 0,
+        expenditures: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        sector: `E`,
+        limitAmount: 0,
+        department: ``,
+        expectedReceipt: 0,
+        promotionDate: ``
+      };
+      populateForm(blank, false);
+      renderTable();
+    }
+
+    function populateForm(rec, isForeignLocked) {
+      const emptyEl = document.getElementById(`form-empty-state`);
+      const formEl = document.getElementById(`record-edit-form`);
+      const panelEl = document.getElementById(`detail-form-panel`);
+      const warnEl = document.getElementById(`form-lock-warning`);
+      const badgeEl = document.getElementById(`form-mode-badge`);
+      const titleEl = document.getElementById(`form-heading-title`);
+      const lockBadgeWrap = document.getElementById(`form-lock-badge-wrap`);
+
+      if (emptyEl) emptyEl.classList.add(`hidden`);
+      if (formEl) formEl.classList.remove(`hidden`);
+      if (panelEl) panelEl.classList.toggle(`is-locked-other`, Boolean(isForeignLocked));
+
+      if (badgeEl) {
+        badgeEl.textContent = isCreatingNew
+          ? `NEW ITEM · SharePoint リスト新規追加`
+          : `EDIT ITEM · 業務コード #${rec.businessCode} · v${rec.version || 1}`;
+      }
+      if (titleEl) {
+        titleEl.textContent = isCreatingNew ? `新規研究課題の登録` : `${rec.company}（${rec.researcherName}）`;
+      }
+      if (lockBadgeWrap) {
+        if (isForeignLocked) {
+          const l = appState.locks[rec.id];
+          lockBadgeWrap.innerHTML = `<span class="tag tag-warning">読取専用 (${escapeHtml(l.userName)} ロック中)</span>`;
+        } else if (isCreatingNew) {
+          lockBadgeWrap.innerHTML = `<span class="tag">新規作成モード</span>`;
+        } else {
+          lockBadgeWrap.innerHTML = `<span class="tag">排他ロック取得中</span>`;
+        }
+      }
+
+      if (warnEl) {
+        if (isForeignLocked) {
+          const l = appState.locks[rec.id];
+          const tEl = document.getElementById(`form-lock-warning-title`);
+          const mEl = document.getElementById(`form-lock-warning-msg`);
+          if (tEl) tEl.textContent = `${l.userName} がこのアイテムを編集中です`;
+          if (mEl) mEl.textContent = `${l.since} より排他ロックが設定されています。競合を防ぐため現在は参照のみ可能です。`;
+          warnEl.classList.remove(`hidden`);
+        } else {
+          warnEl.classList.add(`hidden`);
+        }
+      }
+
+      setVal(`f-no`, rec.no);
+      setVal(`f-code`, rec.businessCode);
+      setVal(`f-category`, rec.category);
+      setVal(`f-company`, rec.company);
+      setVal(`f-scale`, rec.scaleCode);
+      setVal(`f-location`, rec.locationCode);
+      setVal(`f-contract-type`, rec.contractType);
+      setVal(`f-title`, rec.title);
+      setVal(`f-res-code`, rec.researcherCode);
+      setVal(`f-res-name`, rec.researcherName);
+      setVal(`f-dept`, rec.department);
+      setVal(`f-period`, rec.period);
+      setVal(`f-sector`, rec.sector);
+      setVal(`f-promo`, rec.promotionDate);
+      setVal(`f-prev-bal`, rec.prevBalance);
+      setVal(`f-indirect-mode`, rec.indirectMode || `auto10`);
+      setVal(`f-expected`, rec.expectedReceipt);
+      setVal(`f-direct`, rec.directCost);
+      setVal(`f-indirect`, rec.indirectCost);
+      setVal(`f-limit`, rec.limitAmount);
+
+      for (let i = 0; i < 12; i += 1) {
+        setVal(`f-rec-${i}`, rec.receipts[i] || 0);
+        setVal(`f-exp-${i}`, rec.expenditures[i] || 0);
+      }
+      setVal(`f-rec-uncollected`, rec.uncollectedMarch || 0);
+
+      // Disable inputs if foreign locked
+      if (formEl) {
+        const inputs = formEl.querySelectorAll(`input, select, textarea`);
+        inputs.forEach((inp) => {
+          inp.disabled = Boolean(isForeignLocked);
+        });
+        const saveBtn = document.getElementById(`btn-save-record`);
+        const delBtn = document.getElementById(`btn-delete-record`);
+        if (saveBtn) saveBtn.disabled = Boolean(isForeignLocked);
+        if (delBtn) {
+          delBtn.disabled = Boolean(isForeignLocked) || isCreatingNew;
+          delBtn.dataset.armed = `false`;
+          delBtn.textContent = `削除`;
+        }
+      }
+
+      recalcFormTotals(rec.indirectMode === `manual`);
+    }
+
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val !== undefined && val !== null ? val : ``;
+    }
+
+    function getNumVal(id) {
+      const el = document.getElementById(id);
+      return el ? Number(el.value) || 0 : 0;
+    }
+
+    function handleCategoryChange() {
+      const cat = document.getElementById(`f-category`)?.value;
+      const modeEl = document.getElementById(`f-indirect-mode`);
+      if (!modeEl) return;
+      if (cat === `共同研究`) modeEl.value = `auto10`;
+      else if (cat === `受託研究`) modeEl.value = `auto30`;
+      else modeEl.value = `auto0`;
+      recalcFormTotals();
+    }
+
+    function recalcFormTotals(isManualCostEdit) {
+      let receiptSum = getNumVal(`f-rec-uncollected`);
+      let expSum = 0;
+      for (let i = 0; i < 12; i += 1) {
+        receiptSum += getNumVal(`f-rec-${i}`);
+        expSum += getNumVal(`f-exp-${i}`);
+      }
+
+      const modeEl = document.getElementById(`f-indirect-mode`);
+      if (isManualCostEdit && modeEl) {
+        modeEl.value = `manual`;
+      }
+
+      const mode = modeEl ? modeEl.value : `auto10`;
+      let direct = getNumVal(`f-direct`);
+      let indirect = getNumVal(`f-indirect`);
+
+      if (mode === `auto10`) {
+        direct = Math.round(receiptSum / 1.1);
+        indirect = receiptSum - direct;
+        setVal(`f-direct`, direct);
+        setVal(`f-indirect`, indirect);
+        setVal(`f-limit`, direct);
+      } else if (mode === `auto30`) {
+        direct = Math.round(receiptSum / 1.3);
+        indirect = receiptSum - direct;
+        setVal(`f-direct`, direct);
+        setVal(`f-indirect`, indirect);
+        setVal(`f-limit`, direct);
+      } else if (mode === `auto0`) {
+        direct = receiptSum;
+        indirect = 0;
+        setVal(`f-direct`, direct);
+        setVal(`f-indirect`, indirect);
+        setVal(`f-limit`, direct);
+      }
+
+      const prevBal = getNumVal(`f-prev-bal`);
+      const limitAmt = getNumVal(`f-limit`);
+      const currBal = prevBal + direct - expSum;
+      const limitBal = prevBal + limitAmt - expSum;
+
+      const rEl = document.getElementById(`calc-receipt-sum`);
+      const eEl = document.getElementById(`calc-exp-sum`);
+      const cEl = document.getElementById(`calc-curr-bal`);
+      const lEl = document.getElementById(`calc-limit-bal`);
+
+      if (rEl) rEl.textContent = formatYen(receiptSum);
+      if (eEl) eEl.textContent = formatYen(expSum);
+      if (cEl) {
+        cEl.textContent = formatYen(currBal);
+        cEl.classList.toggle(`neg-val`, currBal < 0);
+      }
+      if (lEl) {
+        lEl.textContent = formatYen(limitBal);
+        lEl.classList.toggle(`neg-val`, limitBal < 0);
+      }
+    }
+
+    function saveCurrentRecord(event) {
+      event.preventDefault();
+      const fy = getActiveFYObj();
+
+      const receipts = [];
+      const expenditures = [];
+      for (let i = 0; i < 12; i += 1) {
+        receipts.push(getNumVal(`f-rec-${i}`));
+        expenditures.push(getNumVal(`f-exp-${i}`));
+      }
+
+      const payload = {
+        id: isCreatingNew ? `rec_${Date.now()}` : selectedRecordId,
+        no: document.getElementById(`f-no`)?.value.trim() || ``,
+        businessCode: document.getElementById(`f-code`)?.value.trim() || ``,
+        category: document.getElementById(`f-category`)?.value || `共同研究`,
+        company: document.getElementById(`f-company`)?.value.trim() || ``,
+        scaleCode: document.getElementById(`f-scale`)?.value || `1`,
+        locationCode: document.getElementById(`f-location`)?.value || `1`,
+        title: document.getElementById(`f-title`)?.value.trim() || ``,
+        researcherCode: document.getElementById(`f-res-code`)?.value.trim() || ``,
+        researcherName: document.getElementById(`f-res-name`)?.value.trim() || ``,
+        period: document.getElementById(`f-period`)?.value.trim() || ``,
+        prevBalance: getNumVal(`f-prev-bal`),
+        contractType: document.getElementById(`f-contract-type`)?.value || `1`,
+        receipts,
+        uncollectedMarch: getNumVal(`f-rec-uncollected`),
+        indirectMode: document.getElementById(`f-indirect-mode`)?.value || `auto10`,
+        directCost: getNumVal(`f-direct`),
+        indirectCost: getNumVal(`f-indirect`),
+        expenditures,
+        sector: document.getElementById(`f-sector`)?.value || ``,
+        limitAmount: getNumVal(`f-limit`),
+        department: document.getElementById(`f-dept`)?.value.trim() || ``,
+        expectedReceipt: getNumVal(`f-expected`),
+        promotionDate: document.getElementById(`f-promo`)?.value.trim() || ``,
+        updatedBy: appState.auth.displayName || `担当者`,
+        updatedAt: getNowDateTimeStr()
+      };
+
+      if (isCreatingNew) {
+        payload.version = 1;
+        fy.records.push(payload);
+        addActivityLog(payload.updatedBy, `新規課題 #${payload.businessCode} (${payload.company}) を追加しました`);
+        showToast(`新規レコードを SharePoint リストに保存しました`);
+      } else {
+        const idx = fy.records.findIndex((r) => r.id === selectedRecordId);
+        if (idx !== -1) {
+          payload.version = (fy.records[idx].version || 1) + 1;
+          fy.records[idx] = payload;
+          addActivityLog(payload.updatedBy, `業務コード #${payload.businessCode} を更新しロックを解放しました (v${payload.version})`);
+        }
+        delete appState.locks[selectedRecordId];
+        showToast(`業務コード #${payload.businessCode} を保存しロックを解除しました`);
+      }
+
+      fy.version += 1;
+      fy.lastSyncedAt = getNowDateTimeStr();
+      isCreatingNew = false;
+      selectedRecordId = null;
+
+      const emptyEl = document.getElementById(`form-empty-state`);
+      const formEl = document.getElementById(`record-edit-form`);
+      if (emptyEl) emptyEl.classList.remove(`hidden`);
+      if (formEl) formEl.classList.add(`hidden`);
+
+      persistState();
+      renderAll();
+    }
+
+    function cancelEdit() {
+      releaseMyLocks();
+      selectedRecordId = null;
+      isCreatingNew = false;
+      const emptyEl = document.getElementById(`form-empty-state`);
+      const formEl = document.getElementById(`record-edit-form`);
+      if (emptyEl) emptyEl.classList.remove(`hidden`);
+      if (formEl) formEl.classList.add(`hidden`);
+      persistState();
+      renderTable();
+      renderConcurrencyBanner();
+    }
+
+    function deleteCurrentRecord(btn) {
+      if (isCreatingNew || !selectedRecordId) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `もう一度押すと削除します`;
+        return;
+      }
+      const fy = getActiveFYObj();
+      const target = fy.records.find((r) => r.id === selectedRecordId);
+      fy.records = fy.records.filter((r) => r.id !== selectedRecordId);
+      delete appState.locks[selectedRecordId];
+      fy.version += 1;
+      fy.lastSyncedAt = getNowDateTimeStr();
+      addActivityLog(appState.auth.displayName, `業務コード #${target ? target.businessCode : ``} を削除しました`);
+      selectedRecordId = null;
+      const emptyEl = document.getElementById(`form-empty-state`);
+      const formEl = document.getElementById(`record-edit-form`);
+      if (emptyEl) emptyEl.classList.remove(`hidden`);
+      if (formEl) formEl.classList.add(`hidden`);
+      persistState();
+      renderAll();
+      showToast(`レコードを削除しました`);
+    }
+
+    /* =========================================================================
+       TABS & CHARTS
+       ========================================================================= */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const tabs = [`list`, `charts`, `summary`];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        if (btn) btn.classList.toggle(`is-active`, t === tabName);
+        if (panel) panel.classList.toggle(`hidden`, t !== tabName);
+      });
+
+      if (tabName === `charts`) {
+        renderCharts();
+      } else if (tabName === `summary`) {
+        renderSummaryTables();
+      }
+    }
+
+    function renderCharts() {
+      if (typeof window.Chart === `undefined`) return;
+      const styles = getComputedStyle(document.documentElement);
+      const c1 = styles.getPropertyValue(`--data-1`).trim();
+      const c2 = styles.getPropertyValue(`--data-2`).trim();
+      const c3 = styles.getPropertyValue(`--data-3`).trim();
+      const cGrid = styles.getPropertyValue(`--outline-variant`).trim();
+      const cInk = styles.getPropertyValue(`--on-surface-variant`).trim();
+
+      const recs = getActiveFYObj().records;
+      const monthRec = new Array(12).fill(0);
+      const monthExp = new Array(12).fill(0);
+      recs.forEach((r) => {
+        for (let i = 0; i < 12; i += 1) {
+          monthRec[i] += Number(r.receipts[i]) || 0;
+          monthExp[i] += Number(r.expenditures[i]) || 0;
+        }
+      });
+
+      const canvasMonthly = document.getElementById(`chart-monthly`);
+      if (canvasMonthly) {
+        if (monthlyChart) monthlyChart.destroy();
+        monthlyChart = new window.Chart(canvasMonthly.getContext(`2d`), {
+          type: `bar`,
+          data: {
+            labels: MONTHS,
+            datasets: [
+              { label: `入金額`, data: monthRec, backgroundColor: c1, borderRadius: 0 },
+              { label: `使用額`, data: monthExp, backgroundColor: c3, borderRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: `top`, align: `start` } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: cInk } },
+              y: { grid: { color: cGrid }, ticks: { color: cInk } }
+            }
+          }
+        });
+      }
+
+      const catNames = [`共同研究`, `受託研究`, `奨学金`, `助成金・補助金`];
+      const catDirect = catNames.map((c) => Math.round(recs.filter((r) => r.category === c).reduce((a, b) => a + (Number(b.directCost) || 0), 0) / 1000));
+      const catIndirect = catNames.map((c) => Math.round(recs.filter((r) => r.category === c).reduce((a, b) => a + (Number(b.indirectCost) || 0), 0) / 1000));
+
+      const canvasCat = document.getElementById(`chart-category`);
+      if (canvasCat) {
+        if (categoryChart) categoryChart.destroy();
+        categoryChart = new window.Chart(canvasCat.getContext(`2d`), {
+          type: `bar`,
+          data: {
+            labels: catNames,
+            datasets: [
+              { label: `直接経費 (千円)`, data: catDirect, backgroundColor: c1, borderRadius: 0 },
+              { label: `間接経費 (千円)`, data: catIndirect, backgroundColor: c2, borderRadius: 0 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: `top`, align: `start` } },
+            scales: {
+              x: { stacked: true, grid: { display: false }, ticks: { color: cInk } },
+              y: { stacked: true, grid: { color: cGrid }, ticks: { color: cInk } }
+            }
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       OFFICIAL SUMMARY TABLES (MEXT & CABINET OFFICE)
+       ========================================================================= */
+    function sumStats(arr) {
+      const count = arr.length;
+      const direct = Math.round(arr.reduce((s, r) => s + (Number(r.directCost) || 0), 0) / 1000);
+      const indirect = Math.round(arr.reduce((s, r) => s + (Number(r.indirectCost) || 0), 0) / 1000);
+      const total = Math.round(arr.reduce((s, r) => s + getReceiptTotal(r), 0) / 1000);
+      return { count, direct, indirect, total };
+    }
+
+    function renderSummaryTables() {
+      const recs = getActiveFYObj().records;
+      const companies = recs.filter((r) => String(r.scaleCode) !== `9`);
+      const publics = recs.filter((r) => String(r.scaleCode) === `9`);
+
+      // MEXT rows (中堅企業 5 is grouped into 大企業)
+      const mextRows = [
+        { label: `民間企業新規契約`, data: sumStats(companies.filter((r) => String(r.contractType) === `1`)) },
+        { label: `企業計`, data: sumStats(companies) },
+        { label: `　大企業（中堅含む）`, data: sumStats(companies.filter((r) => r.scaleCode === `1` || r.scaleCode === `5`)) },
+        { label: `　うち県内企業（大企業）`, data: sumStats(companies.filter((r) => (r.scaleCode === `1` || r.scaleCode === `5`) && r.locationCode === `1`)) },
+        { label: `　中小企業`, data: sumStats(companies.filter((r) => r.scaleCode === `0`)) },
+        { label: `　うち県内企業（中小）`, data: sumStats(companies.filter((r) => r.scaleCode === `0` && r.locationCode === `1`)) },
+        { label: `公共新規契約`, data: sumStats(publics.filter((r) => String(r.contractType) === `1`)) },
+        { label: `公共計`, data: sumStats(publics) },
+        { label: `総計`, data: sumStats(recs), isTotal: true }
+      ];
+
+      const mextTbody = document.getElementById(`mext-summary-tbody`);
+      if (mextTbody) {
+        mextTbody.innerHTML = mextRows.map((row) => `
+          <tr style="${row.isTotal ? `font-weight:600;background:var(--primary-container);` : ``}">
+            <td>${row.label}</td>
+            <td class="num-mono">${row.data.count}</td>
+            <td class="num-mono">${formatNum(row.data.direct)}</td>
+            <td class="num-mono">${formatNum(row.data.indirect)}</td>
+            <td class="num-mono">${formatNum(row.data.total)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      // Amount tiers (Companies only)
+      const tiers = [
+        { label: `〜100万円未満`, min: 1, max: 1000000 },
+        { label: `〜300万円未満`, min: 1000000, max: 3000000 },
+        { label: `〜500万円未満`, min: 3000000, max: 5000000 },
+        { label: `〜1000万円未満`, min: 5000000, max: 10000000 },
+        { label: `〜5000万円未満`, min: 10000000, max: 50000000 },
+        { label: `〜1億円未満`, min: 50000000, max: 100000000 },
+        { label: `1億円以上`, min: 100000000, max: Infinity }
+      ];
+
+      const tierTbody = document.getElementById(`mext-tier-tbody`);
+      if (tierTbody) {
+        tierTbody.innerHTML = tiers.map((t) => {
+          const matched = companies.filter((r) => {
+            const amt = getReceiptTotal(r);
+            return amt >= t.min && amt < t.max;
+          });
+          const s = sumStats(matched);
+          return `
+            <tr>
+              <td>${t.label}</td>
+              <td class="num-mono">${s.count}</td>
+              <td class="num-mono">${formatNum(s.total)}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+
+      // Cabinet Office rows (大企業 / 中堅企業 / 中小企業 separated)
+      const caoRows = [
+        { label: `民間企業新規契約`, data: sumStats(companies.filter((r) => String(r.contractType) === `1`)) },
+        { label: `企業計`, data: sumStats(companies) },
+        { label: `　大企業`, data: sumStats(companies.filter((r) => r.scaleCode === `1`)) },
+        { label: `　中堅企業`, data: sumStats(companies.filter((r) => r.scaleCode === `5`)) },
+        { label: `　中小企業`, data: sumStats(companies.filter((r) => r.scaleCode === `0`)) },
+        { label: `公共新規契約`, data: sumStats(publics.filter((r) => String(r.contractType) === `1`)) },
+        { label: `公共計`, data: sumStats(publics) },
+        { label: `総計`, data: sumStats(recs), isTotal: true }
+      ];
+
+      const caoTbody = document.getElementById(`cao-summary-tbody`);
+      if (caoTbody) {
+        caoTbody.innerHTML = caoRows.map((row) => `
+          <tr style="${row.isTotal ? `font-weight:600;background:var(--primary-container);` : ``}">
+            <td>${row.label}</td>
+            <td class="num-mono">${row.data.count}</td>
+            <td class="num-mono">${formatNum(row.data.direct)}</td>
+            <td class="num-mono">${formatNum(row.data.indirect)}</td>
+            <td class="num-mono">${formatNum(row.data.total)}</td>
+          </tr>
+        `).join(``);
+      }
+
+      const sectorTbody = document.getElementById(`cao-sector-tbody`);
+      if (sectorTbody) {
+        sectorTbody.innerHTML = SECTORS.map((sec) => {
+          const matched = companies.filter((r) => r.sector === sec);
+          const s = sumStats(matched);
+          return `
+            <tr>
+              <td class="label-mono">${sec}</td>
+              <td class="num-mono">${s.count}</td>
+              <td class="num-mono">${formatNum(s.total)}</td>
+            </tr>
+          `;
+        }).join(``);
+      }
+    }
+
+    /* =========================================================================
+       CSV EXPORT (Official 2026年度研究費入力・まとめ表.csv Format)
+       ========================================================================= */
+    function csvEscape(val) {
+      const s = String(val === undefined || val === null ? `` : val);
+      if (s.includes(`,`) || s.includes(`"`) || s.includes(`\n`)) {
+        return `"${s.replace(/"/g, `""`)}"`;
+      }
+      return s;
+    }
+
+    function exportCSV() {
+      const fy = getActiveFYObj();
+      const headers = [
+        `No`, `業務コード`, `種別`, `受託先企業`, `企業規模(1:大/5:中堅/0:中小/9:公共)`,
+        `所在地(1:県内/0:県外)`, `研究課題名`, `氏名コード`, `研究者`, `契約期間`,
+        `前年度末残高`, `新規(1)/継続(0)`,
+        ...MONTHS.map((m) => `${m}入金`), `3月未収`,
+        `年度受入合計`, `直接経費`, `間接経費`,
+        ...MONTHS.map((m) => `${m}使用額`),
+        `使用額累計`, `現在残高`, `業種別区分`, `限度額に対する残高`, `限度額`,
+        `学科`, `受領予定額`, `執行促進連絡`
+      ];
+
+      const lines = [
+        `${fy.label} 研究費入力・まとめ総括表 (${fy.fileName})`,
+        headers.map(csvEscape).join(`,`)
+      ];
+
+      fy.records.forEach((r) => {
+        const recTotal = getReceiptTotal(r);
+        const expTotal = getExpenditureTotal(r);
+        const currBal = getCurrentBalance(r);
+        const limitBal = getLimitBalance(r);
+
+        const row = [
+          r.no, r.businessCode, r.category, r.company, r.scaleCode,
+          r.locationCode, r.title, r.researcherCode, r.researcherName, r.period,
+          r.prevBalance, r.contractType,
+          ...r.receipts, r.uncollectedMarch,
+          recTotal, r.directCost, r.indirectCost,
+          ...r.expenditures,
+          expTotal, currBal, r.sector, limitBal, r.limitAmount,
+          r.department, r.expectedReceipt, r.promotionDate
+        ];
+        lines.push(row.map(csvEscape).join(`,`));
+      });
+
+      const csvContent = `\uFEFF` + lines.join(`\r\n`);
+      const filename = `${fy.fileName}.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      addActivityLog(appState.auth.displayName, `${filename} をCSV出力しました`);
+      persistState();
+      renderActivityLogs();
+      showToast(`${filename} をエクスポートしました`);
+    }
+
+    function renderAll() {
+      renderFiscalYearHeader();
+      renderConcurrencyBanner();
+      renderKPIs();
+      renderTable();
+      renderActivityLogs();
+      if (activeTab === `charts`) renderCharts();
+      if (activeTab === `summary`) renderSummaryTables();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
